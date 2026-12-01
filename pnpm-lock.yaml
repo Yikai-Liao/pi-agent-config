@@ -15,17 +15,17 @@ importers:
         specifier: 2.16.0
         version: 2.16.0
       '@narumitw/pi-btw':
-        specifier: 0.63.9
-        version: 0.63.9
+        specifier: 0.65.0
+        version: 0.65.0
       '@narumitw/pi-goal':
-        specifier: 0.55.7
-        version: 0.55.7
+        specifier: 0.55.11
+        version: 0.55.11
       '@narumitw/pi-usage':
-        specifier: 0.70.0
-        version: 0.70.0
+        specifier: 0.70.4
+        version: 0.70.4
       '@plannotator/pi-extension':
-        specifier: 0.29.5
-        version: 0.29.5(@shikijs/themes@4.6.0)
+        specifier: 0.29.7
+        version: 0.29.7(@shikijs/themes@4.6.0)
       pi-canon:
         specifier: 0.3.1
         version: 0.3.1
@@ -166,29 +166,29 @@ packages:
     resolution: {integrity: sha512-juG5VWh4qAivzTAeMzvY9xs9HY5rAcr2E4I7tiSSCokRFi7XIZCAu92ZkSTsIj1OPceCifL3cpfteP3pDT9/QQ==}
     engines: {node: '>=14.0.0'}
 
-  '@narumitw/pi-btw@0.63.9':
-    resolution: {integrity: sha512-FeaoOOm07OQ+LCcIUNKuhsDirV/UirDbgobkdUcqF4To4WtGsSyACQVljGiGKCekM5d7GKkPNuu+mMK5Hb9zfQ==}
+  '@narumitw/pi-btw@0.65.0':
+    resolution: {integrity: sha512-k4sOTrqqougDl5dDi8E3iJx8IIE3vUaDYfaR8Q8YPR15/v2kNt+3gpIKeBdbtfoc7N7mbJeit993buvje6KdRQ==}
     peerDependencies:
       '@earendil-works/pi-ai': '*'
       '@earendil-works/pi-coding-agent': '*'
       '@earendil-works/pi-tui': '*'
 
-  '@narumitw/pi-goal@0.55.7':
-    resolution: {integrity: sha512-OLSR8RusjypWaFycTVKAGoI//q5FdpLVW0ql6vZ5WKM8wRaincjTpXTc0j3NBEYknV+6wqNdLfAFuIHfijxYVw==}
+  '@narumitw/pi-goal@0.55.11':
+    resolution: {integrity: sha512-4AiswhBPxnEvozJypbanFBSlWORmemSXs9LVRiVBsEjZaCeUh/chDIdYbO1C3hmf2fpj00eXxQB7+TGLoxWibA==}
     peerDependencies:
       '@earendil-works/pi-ai': '*'
       '@earendil-works/pi-coding-agent': '*'
       '@earendil-works/pi-tui': '*'
       typebox: '*'
 
-  '@narumitw/pi-tui-kit@0.71.0':
-    resolution: {integrity: sha512-v8m2U86GmfgXe5NgwJRI5PpNkY+fyFu6xjUGxO5bzw/9dcdbLh5LRxMX+RixCmMRCeydNnpDJVz9ChUaIcb1KQ==}
+  '@narumitw/pi-tui-kit@0.75.0':
+    resolution: {integrity: sha512-JTUGvWXRvFZE5+M0vQo2IgAeVSJ6Zgw4LNYQD31uPiE0Exfcj3ugYUZ4xJjHXxSpTPcNMulA6MuNKiJS49YqTA==}
     peerDependencies:
       '@earendil-works/pi-coding-agent': '*'
       '@earendil-works/pi-tui': '*'
 
-  '@narumitw/pi-usage@0.70.0':
-    resolution: {integrity: sha512-2eH2IXcfd+9NmvzmXNodIrG02iW7CjXALin3fIW5akIh//KfA2FRLA9//p1k0ZQlM6zz+klKzuWD8RiZZPCAYA==}
+  '@narumitw/pi-usage@0.70.4':
+    resolution: {integrity: sha512-FAU+QVidoshU1qL7XznD4xgjq6nsk6hCZVgbxXOrfebp9MUdHq9tMFJcnUyzY9RTW02sCCApazFBGXBEil9TBA==}
     peerDependencies:
       '@earendil-works/pi-ai': '*'
       '@earendil-works/pi-coding-agent': '*'
@@ -235,8 +235,8 @@ packages:
       shiki:
         optional: true
 
-  '@plannotator/pi-extension@0.29.5':
-    resolution: {integrity: sha512-kgUrbXQj9hMDggcAK92crruz2Zk3LKzHkmK4VqZuihndlWvgw+Zvc5qdnVpqgfG8kcYRAVz07+IcFIULEXm7Yw==}
+  '@plannotator/pi-extension@0.29.7':
+    resolution: {integrity: sha512-tauwKdkl1kyXNc0C+FJQhg48MfptZyVJe0H7hSMAS4tQXtxaH9Th9aXz55amMc6YKCIbBzc6Sl3+lmtvzfMz0Q==}
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.79.1'
 
@@ -1550,23 +1550,23 @@ snapshots:
 
   '@mozilla/readability@0.6.0': {}
 
-  '@narumitw/pi-btw@0.63.9':
+  '@narumitw/pi-btw@0.65.0':
     dependencies:
-      '@narumitw/pi-tui-kit': 0.71.0
+      '@narumitw/pi-tui-kit': 0.75.0
 
-  '@narumitw/pi-goal@0.55.7':
+  '@narumitw/pi-goal@0.55.11':
     dependencies:
-      '@narumitw/pi-tui-kit': 0.71.0
+      '@narumitw/pi-tui-kit': 0.75.0
 
-  '@narumitw/pi-tui-kit@0.71.0':
+  '@narumitw/pi-tui-kit@0.75.0':
     dependencies:
       diff: 9.0.0
       grok-mermaid: 0.2.3
       highlight.js: 11.12.0
 
-  '@narumitw/pi-usage@0.70.0':
+  '@narumitw/pi-usage@0.70.4':
     dependencies:
-      '@narumitw/pi-tui-kit': 0.71.0
+      '@narumitw/pi-tui-kit': 0.75.0
 
   '@pierre/diffs@1.7.0-beta.3(@shikijs/themes@4.6.0)':
     dependencies:
@@ -1593,7 +1593,7 @@ snapshots:
       '@shikijs/themes': 4.6.0
       shiki: 4.6.0
 
-  '@plannotator/pi-extension@0.29.5(@shikijs/themes@4.6.0)':
+  '@plannotator/pi-extension@0.29.7(@shikijs/themes@4.6.0)':
     dependencies:
       '@joplin/turndown-plugin-gfm': 1.0.71
       '@pierre/diffs': 1.7.0-beta.3(@shikijs/themes@4.6.0)
