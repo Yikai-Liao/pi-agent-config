@@ -24,8 +24,8 @@ importers:
         specifier: 0.70.4
         version: 0.70.4
       '@plannotator/pi-extension':
-        specifier: 0.29.8
-        version: 0.29.8(@shikijs/themes@4.6.0)
+        specifier: 0.29.11
+        version: 0.29.11(@shikijs/themes@4.6.0)
       pi-canon:
         specifier: 0.3.1
         version: 0.3.1
@@ -48,8 +48,8 @@ importers:
         specifier: 0.48.0
         version: 0.48.0
       pi-zentui:
-        specifier: 0.34.0
-        version: 0.34.0
+        specifier: 0.35.0
+        version: 0.35.0
 
 packages:
 
@@ -235,8 +235,8 @@ packages:
       shiki:
         optional: true
 
-  '@plannotator/pi-extension@0.29.8':
-    resolution: {integrity: sha512-utFNt8v+iD48pJMh1ioZxJlNARlyQGrughkslNS9sipNjYhi7Fju7ziypJPs13B+VjeEG4ShYtKYBC3Rh8EREw==}
+  '@plannotator/pi-extension@0.29.11':
+    resolution: {integrity: sha512-icHhJgYpRH8AKPB4c6VFd+72XeqFUUwhjsAfk2T3ECCSbWZZujOszexF70ZjtlWYV30eBsG3Yf/LrEskisTEAw==}
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.79.1'
 
@@ -1129,8 +1129,8 @@ packages:
       '@earendil-works/pi-tui':
         optional: true
 
-  pi-zentui@0.34.0:
-    resolution: {integrity: sha512-OUkODI8fqpjxpvOWHrlB88HmQ8hBz3jyi0I+hVDfyLYoN8Tkdbl9+7Jy8mWwNs1MusCe/gFLhw9L1pGBGgMIEw==}
+  pi-zentui@0.35.0:
+    resolution: {integrity: sha512-iI/gJnJJYBK2p1PRJFXPKEaGsYB1MvheQBXZlABzOMqq3koFyDKPmWlLaETdic70ZJmYoi0t+zb5H5uj7S40ww==}
     peerDependencies:
       '@earendil-works/pi-ai': '>=1.0.0'
       '@earendil-works/pi-coding-agent': '>=1.0.0'
@@ -1593,7 +1593,7 @@ snapshots:
       '@shikijs/themes': 4.6.0
       shiki: 4.6.0
 
-  '@plannotator/pi-extension@0.29.8(@shikijs/themes@4.6.0)':
+  '@plannotator/pi-extension@0.29.11(@shikijs/themes@4.6.0)':
     dependencies:
       '@joplin/turndown-plugin-gfm': 1.0.71
       '@pierre/diffs': 1.7.0-beta.3(@shikijs/themes@4.6.0)
@@ -2603,7 +2603,7 @@ snapshots:
       - canvas
       - supports-color
 
-  pi-zentui@0.34.0: {}
+  pi-zentui@0.35.0: {}
 
   picomatch@4.0.7: {}
 
