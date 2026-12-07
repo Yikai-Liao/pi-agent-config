@@ -18,14 +18,14 @@ importers:
         specifier: 0.65.0
         version: 0.65.0
       '@narumitw/pi-goal':
-        specifier: 0.55.11
-        version: 0.55.11
+        specifier: 0.55.12
+        version: 0.55.12
       '@narumitw/pi-usage':
-        specifier: 0.70.4
-        version: 0.70.4
+        specifier: 0.70.6
+        version: 0.70.6
       '@plannotator/pi-extension':
-        specifier: 0.29.11
-        version: 0.29.11(@shikijs/themes@4.6.0)
+        specifier: 0.29.18
+        version: 0.29.18(@shikijs/themes@4.6.0)
       pi-canon:
         specifier: 0.3.1
         version: 0.3.1
@@ -173,8 +173,8 @@ packages:
       '@earendil-works/pi-coding-agent': '*'
       '@earendil-works/pi-tui': '*'
 
-  '@narumitw/pi-goal@0.55.11':
-    resolution: {integrity: sha512-4AiswhBPxnEvozJypbanFBSlWORmemSXs9LVRiVBsEjZaCeUh/chDIdYbO1C3hmf2fpj00eXxQB7+TGLoxWibA==}
+  '@narumitw/pi-goal@0.55.12':
+    resolution: {integrity: sha512-aExSCTXrrLANA1KU8dnhjHa48+KZT8K2mC7Hcbc63tI7VENY7P1/aCaovLFxhBAyNqFB/O08+sUkAst14XpX2Q==}
     peerDependencies:
       '@earendil-works/pi-ai': '*'
       '@earendil-works/pi-coding-agent': '*'
@@ -187,15 +187,21 @@ packages:
       '@earendil-works/pi-coding-agent': '*'
       '@earendil-works/pi-tui': '*'
 
-  '@narumitw/pi-usage@0.70.4':
-    resolution: {integrity: sha512-FAU+QVidoshU1qL7XznD4xgjq6nsk6hCZVgbxXOrfebp9MUdHq9tMFJcnUyzY9RTW02sCCApazFBGXBEil9TBA==}
+  '@narumitw/pi-tui-kit@0.75.1':
+    resolution: {integrity: sha512-FFf8dfPf+KrKHbcoSR3fxf4KMgAPs+eMqqnRHqrHp/uNF56Wg4MOHq3Mtzacok+aZX6Ov0qY5RJC+P4VG6p3LQ==}
+    peerDependencies:
+      '@earendil-works/pi-coding-agent': '*'
+      '@earendil-works/pi-tui': '*'
+
+  '@narumitw/pi-usage@0.70.6':
+    resolution: {integrity: sha512-Wxd7zD/mX/Ym89IGvUp8js5W0gVwYER5ob5slrVgRQgTpyyX6b4EGfABxfbxY/MVEs5mdbMnYHr6vRgqrR08nQ==}
     peerDependencies:
       '@earendil-works/pi-ai': '*'
       '@earendil-works/pi-coding-agent': '*'
       '@earendil-works/pi-tui': '*'
 
-  '@pierre/diffs@1.7.0-beta.3':
-    resolution: {integrity: sha512-eAoAoL9aoO7vR9VV5NCLIuIAEr4yu5LsBnhTbyoy8wDFjT0y7bDrlhX8doO7FUb/MCd0Ldcd15Ga/yTOq2mjBA==}
+  '@pierre/diffs@1.7.2':
+    resolution: {integrity: sha512-zMYTBWK4srIYKoKMTSwCVWxbgpJT8UXJ2v5ONTXBbzDSDYpOCpgqfoyQexDWo6FH9RDicZvkeZwIbiTrBBSJ2Q==}
     peerDependencies:
       react: ^18.3.1 || ^19.0.0
       react-dom: ^18.3.1 || ^19.0.0
@@ -205,14 +211,14 @@ packages:
       react-dom:
         optional: true
 
-  '@pierre/highlights@0.5.0':
-    resolution: {integrity: sha512-G8gscrHrik3YjKd+tPTcmivJ/W0zRrtg4adVxnfX7+415+0Qplo6qUWuEX5R0UkA1fMhmE2sOSuLBMNGDtLhIw==}
+  '@pierre/highlights@0.6.0':
+    resolution: {integrity: sha512-5RhenEkZxlcsw2hrDaYlGyT6ERfQgHSvZxRg/ByZ11SVkoWuAwDMozL7HxUfUnOVyShD5WKMxqiakg8S/8Fi7A==}
 
   '@pierre/patches@0.0.1':
     resolution: {integrity: sha512-NycJQVQNuqmBdr7u1LsUcmkiIz1fRm9xhWZyRbm21oJYd0MVVCa45t9Lsuj5IKrTMBonxOuh4LMv+R3BpL4bmQ==}
 
-  '@pierre/theme@2.0.0':
-    resolution: {integrity: sha512-yNDd9GYLQl1mEUJR8AneJ5e4ohLIHQd/wZLWr4fagt78vS2RwwZNW530vVgHqXFAyFVcFlRmGUD5ramXH46OXw==}
+  '@pierre/theme@2.1.0':
+    resolution: {integrity: sha512-GIE3AD8eqUlZN2sFrMmp9gt+rNZsT+EhrdwB0KmLcwkqunrp2jU2j14SeAb64Ol/srWo4rHyNaWf20+bPzFbvg==}
     engines: {vscode: ^1.0.0}
 
   '@pierre/theming@1.0.2':
@@ -235,8 +241,8 @@ packages:
       shiki:
         optional: true
 
-  '@plannotator/pi-extension@0.29.11':
-    resolution: {integrity: sha512-icHhJgYpRH8AKPB4c6VFd+72XeqFUUwhjsAfk2T3ECCSbWZZujOszexF70ZjtlWYV30eBsG3Yf/LrEskisTEAw==}
+  '@plannotator/pi-extension@0.29.18':
+    resolution: {integrity: sha512-e4JojAx3zGCLE31XrmWnWaCqOvAKUNnvARkVi6IFCsHuI2WYqLWYWttky8rLJWdxoufzlT1hkT0EdTC+O6hjXw==}
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.79.1'
 
@@ -1554,9 +1560,9 @@ snapshots:
     dependencies:
       '@narumitw/pi-tui-kit': 0.75.0
 
-  '@narumitw/pi-goal@0.55.11':
+  '@narumitw/pi-goal@0.55.12':
     dependencies:
-      '@narumitw/pi-tui-kit': 0.75.0
+      '@narumitw/pi-tui-kit': 0.75.1
 
   '@narumitw/pi-tui-kit@0.75.0':
     dependencies:
@@ -1564,16 +1570,22 @@ snapshots:
       grok-mermaid: 0.2.3
       highlight.js: 11.12.0
 
-  '@narumitw/pi-usage@0.70.4':
+  '@narumitw/pi-tui-kit@0.75.1':
     dependencies:
-      '@narumitw/pi-tui-kit': 0.75.0
+      diff: 9.0.0
+      grok-mermaid: 0.2.3
+      highlight.js: 11.12.0
 
-  '@pierre/diffs@1.7.0-beta.3(@shikijs/themes@4.6.0)':
+  '@narumitw/pi-usage@0.70.6':
     dependencies:
-      '@pierre/highlights': 0.5.0
+      '@narumitw/pi-tui-kit': 0.75.1
+
+  '@pierre/diffs@1.7.2(@shikijs/themes@4.6.0)':
+    dependencies:
+      '@pierre/highlights': 0.6.0
       '@pierre/patches': 0.0.1
-      '@pierre/theme': 2.0.0
-      '@pierre/theming': 1.0.2(@pierre/theme@2.0.0)(@shikijs/themes@4.6.0)(shiki@4.6.0)
+      '@pierre/theme': 2.1.0
+      '@pierre/theming': 1.0.2(@pierre/theme@2.1.0)(@shikijs/themes@4.6.0)(shiki@4.6.0)
       diff: 9.0.0
       hast-util-to-html: 9.0.5
       lru_map: 0.4.1
@@ -1581,22 +1593,22 @@ snapshots:
     transitivePeerDependencies:
       - '@shikijs/themes'
 
-  '@pierre/highlights@0.5.0': {}
+  '@pierre/highlights@0.6.0': {}
 
   '@pierre/patches@0.0.1': {}
 
-  '@pierre/theme@2.0.0': {}
+  '@pierre/theme@2.1.0': {}
 
-  '@pierre/theming@1.0.2(@pierre/theme@2.0.0)(@shikijs/themes@4.6.0)(shiki@4.6.0)':
+  '@pierre/theming@1.0.2(@pierre/theme@2.1.0)(@shikijs/themes@4.6.0)(shiki@4.6.0)':
     optionalDependencies:
-      '@pierre/theme': 2.0.0
+      '@pierre/theme': 2.1.0
       '@shikijs/themes': 4.6.0
       shiki: 4.6.0
 
-  '@plannotator/pi-extension@0.29.11(@shikijs/themes@4.6.0)':
+  '@plannotator/pi-extension@0.29.18(@shikijs/themes@4.6.0)':
     dependencies:
       '@joplin/turndown-plugin-gfm': 1.0.71
-      '@pierre/diffs': 1.7.0-beta.3(@shikijs/themes@4.6.0)
+      '@pierre/diffs': 1.7.2(@shikijs/themes@4.6.0)
       '@plannotator/webtui': 0.1.0
       chokidar: 5.0.0
       diff: 8.0.4
