@@ -24,8 +24,8 @@ importers:
         specifier: 0.70.6
         version: 0.70.6
       '@plannotator/pi-extension':
-        specifier: 0.29.18
-        version: 0.29.18(@shikijs/themes@4.6.0)
+        specifier: 0.29.19
+        version: 0.29.19(@shikijs/themes@4.6.0)
       pi-canon:
         specifier: 0.3.1
         version: 0.3.1
@@ -241,8 +241,8 @@ packages:
       shiki:
         optional: true
 
-  '@plannotator/pi-extension@0.29.18':
-    resolution: {integrity: sha512-e4JojAx3zGCLE31XrmWnWaCqOvAKUNnvARkVi6IFCsHuI2WYqLWYWttky8rLJWdxoufzlT1hkT0EdTC+O6hjXw==}
+  '@plannotator/pi-extension@0.29.19':
+    resolution: {integrity: sha512-/ZPf0LYf02ld8TshMx5NDsBrkaBt9+gjq4GGLfrue9S+Xn41IYuf0/X91pg7FOhe/+rp31biCqf5fTzxHtqz2A==}
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.79.1'
 
@@ -1605,7 +1605,7 @@ snapshots:
       '@shikijs/themes': 4.6.0
       shiki: 4.6.0
 
-  '@plannotator/pi-extension@0.29.18(@shikijs/themes@4.6.0)':
+  '@plannotator/pi-extension@0.29.19(@shikijs/themes@4.6.0)':
     dependencies:
       '@joplin/turndown-plugin-gfm': 1.0.71
       '@pierre/diffs': 1.7.2(@shikijs/themes@4.6.0)
