@@ -21,11 +21,11 @@ importers:
         specifier: 0.55.12
         version: 0.55.12
       '@narumitw/pi-usage':
-        specifier: 0.70.6
-        version: 0.70.6
+        specifier: 0.71.0
+        version: 0.71.0
       '@plannotator/pi-extension':
-        specifier: 0.29.19
-        version: 0.29.19(@shikijs/themes@4.6.0)
+        specifier: 0.29.21
+        version: 0.29.21(@shikijs/themes@4.6.0)
       pi-canon:
         specifier: 0.3.1
         version: 0.3.1
@@ -150,8 +150,8 @@ packages:
     peerDependencies:
       typebox: '*'
 
-  '@mixmark-io/domino@2.2.0':
-    resolution: {integrity: sha512-Y28PR25bHXUg88kCV7nivXrP2Nj2RueZ3/l/jdx6J9f8J4nsEGcgX0Qe6lt7Pa+J79+kPiJU3LguR6O/6zrLOw==}
+  '@mixmark-io/domino@2.3.0':
+    resolution: {integrity: sha512-O6F8Yv5+hw4yegCsSNg52Jc7r3JSL1S5ZnO6uY5AHtEMz0ujWQOwpT43l0TAzW/HoK3HokTsZD32fPqnDl0l7w==}
 
   '@modelcontextprotocol/sdk@1.32.1':
     resolution: {integrity: sha512-2DdE+SJDtzLEEWzY1ZjY7Q+VcPhcV1KisD3zI4u0XZyktsjHum1mwbMI+JaulUBi2OZk+KJAi2uPXzxichPkdw==}
@@ -193,8 +193,8 @@ packages:
       '@earendil-works/pi-coding-agent': '*'
       '@earendil-works/pi-tui': '*'
 
-  '@narumitw/pi-usage@0.70.6':
-    resolution: {integrity: sha512-Wxd7zD/mX/Ym89IGvUp8js5W0gVwYER5ob5slrVgRQgTpyyX6b4EGfABxfbxY/MVEs5mdbMnYHr6vRgqrR08nQ==}
+  '@narumitw/pi-usage@0.71.0':
+    resolution: {integrity: sha512-MayjWyUMn2cbscMkabq4J2Rt+PGUtykUUaRJJZJ7YFreaF+28SgxVHQvdHzMBBlJVm6z7/bjw0xgr1aAd4+a2g==}
     peerDependencies:
       '@earendil-works/pi-ai': '*'
       '@earendil-works/pi-coding-agent': '*'
@@ -241,8 +241,8 @@ packages:
       shiki:
         optional: true
 
-  '@plannotator/pi-extension@0.29.19':
-    resolution: {integrity: sha512-/ZPf0LYf02ld8TshMx5NDsBrkaBt9+gjq4GGLfrue9S+Xn41IYuf0/X91pg7FOhe/+rp31biCqf5fTzxHtqz2A==}
+  '@plannotator/pi-extension@0.29.21':
+    resolution: {integrity: sha512-NbJSDRA3wC4W3kt9f6fQS1LoUtmaap10zYYmQASdFPNfnLOh4n4CmhRMPV42QhHA1snMqpebIZiqhZ4ihfsBWA==}
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.79.1'
 
@@ -1530,7 +1530,7 @@ snapshots:
 
   '@juicesharp/rpiv-config@2.16.0': {}
 
-  '@mixmark-io/domino@2.2.0': {}
+  '@mixmark-io/domino@2.3.0': {}
 
   '@modelcontextprotocol/sdk@1.32.1':
     dependencies:
@@ -1576,7 +1576,7 @@ snapshots:
       grok-mermaid: 0.2.3
       highlight.js: 11.12.0
 
-  '@narumitw/pi-usage@0.70.6':
+  '@narumitw/pi-usage@0.71.0':
     dependencies:
       '@narumitw/pi-tui-kit': 0.75.1
 
@@ -1605,7 +1605,7 @@ snapshots:
       '@shikijs/themes': 4.6.0
       shiki: 4.6.0
 
-  '@plannotator/pi-extension@0.29.19(@shikijs/themes@4.6.0)':
+  '@plannotator/pi-extension@0.29.21(@shikijs/themes@4.6.0)':
     dependencies:
       '@joplin/turndown-plugin-gfm': 1.0.71
       '@pierre/diffs': 1.7.2(@shikijs/themes@4.6.0)
@@ -2858,7 +2858,7 @@ snapshots:
 
   turndown@7.2.5:
     dependencies:
-      '@mixmark-io/domino': 2.2.0
+      '@mixmark-io/domino': 2.3.0
 
   type-is@2.1.0:
     dependencies:
