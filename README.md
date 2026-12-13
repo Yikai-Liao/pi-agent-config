@@ -17,21 +17,20 @@ extension loader and explicitly allows required dependency build scripts.
 The `Pi package CI / verify` job runs on pull requests and pushes to `main`.
 It installs the lockfile, checks every declared extension and skill path, then
 starts Pi with this package in an isolated agent directory to verify that
-all bundled extensions load without error and register their commands (`/subagents`, `/memory`, `/fold`, `/goal`, `/effort`, `/websearch`, `/zentui`).
+all bundled extensions load without error and register their commands (`/subagents`, `/memory`, `/fold`, `/effort`, `/websearch`, `/zentui`).
 Dependabot auto-merge runs only after this job passes.
 Run the same smoke check locally with `python3 scripts/check-pi-package.py`
 after `pnpm install --frozen-lockfile`.
 
 ## What is tracked
 
+- `extensions/`
 - `skills/`
 - Pi package metadata
 - npm dependencies for these Pi packages:
   - `pi-fold`
   - `pi-web-access`
   - `@juicesharp/rpiv-ask-user-question`
-  - `@plannotator/pi-extension`
-  - `@narumitw/pi-goal`
   - `pi-subagents`
   - `pi-draft-history`
   - `@machine-made/pi-effort`

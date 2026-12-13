@@ -9,8 +9,6 @@
   "dependencies": {
     "@juicesharp/rpiv-ask-user-question": "2.16.0",
     "@machine-made/pi-effort": "0.1.2",
-    "@narumitw/pi-goal": "0.55.12",
-    "@plannotator/pi-extension": "0.29.26",
     "pi-draft-history": "0.1.2",
     "pi-fold": "4.3.3",
     "pi-project-memory": "0.2.2",
@@ -21,8 +19,6 @@
   "bundledDependencies": [
     "@juicesharp/rpiv-ask-user-question",
     "@machine-made/pi-effort",
-    "@narumitw/pi-goal",
-    "@plannotator/pi-extension",
     "pi-draft-history",
     "pi-fold",
     "pi-project-memory",
@@ -34,13 +30,12 @@
     "extensions": [
       "node_modules/pi-web-access/index.ts",
       "node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
-      "node_modules/@plannotator/pi-extension",
-      "node_modules/@narumitw/pi-goal/src/index.ts",
       "node_modules/pi-draft-history/src/index.ts",
       "node_modules/pi-subagents/index.js",
       "node_modules/@machine-made/pi-effort/index.ts",
       "node_modules/pi-fold/extensions",
       "node_modules/pi-project-memory/index.ts",
+      "./extensions/compact-memory-prompt.ts",
       "node_modules/pi-zentui/extensions"
     ],
     "skills": [
