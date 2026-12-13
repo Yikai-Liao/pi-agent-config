@@ -54,7 +54,7 @@ for line in result.stdout.splitlines():
 if len(responses) != 1 or not responses[0].get("success"):
     sys.exit(f"Pi RPC command discovery failed: {responses}; stderr: {result.stderr}")
 commands = {item["name"] for item in responses[0]["data"]["commands"]}
-for name in ("subagents", "pi-canon", "canon-settings"):
+for name in ("subagents", "memory"):
     if name not in commands:
         sys.exit(f"Pi package did not register /{name}")
-print("Pi resource paths and /subagents, /pi-canon, /canon-settings registration verified")
+print("Pi resource paths and /subagents, /memory registration verified")
