@@ -20,9 +20,6 @@ importers:
       '@narumitw/pi-goal':
         specifier: 0.55.12
         version: 0.55.12
-      '@narumitw/pi-usage':
-        specifier: 0.71.0
-        version: 0.71.0
       '@plannotator/pi-extension':
         specifier: 0.29.26
         version: 0.29.26(@shikijs/themes@4.6.1)
@@ -32,9 +29,6 @@ importers:
       pi-draft-history:
         specifier: 0.1.2
         version: 0.1.2
-      pi-dynamic-models:
-        specifier: ^0.2.0
-        version: 0.2.0
       pi-effort:
         specifier: 0.1.1
         version: 0.1.1
@@ -195,13 +189,6 @@ packages:
   '@narumitw/pi-tui-kit@0.75.1':
     resolution: {integrity: sha512-FFf8dfPf+KrKHbcoSR3fxf4KMgAPs+eMqqnRHqrHp/uNF56Wg4MOHq3Mtzacok+aZX6Ov0qY5RJC+P4VG6p3LQ==}
     peerDependencies:
-      '@earendil-works/pi-coding-agent': '*'
-      '@earendil-works/pi-tui': '*'
-
-  '@narumitw/pi-usage@0.71.0':
-    resolution: {integrity: sha512-MayjWyUMn2cbscMkabq4J2Rt+PGUtykUUaRJJZJ7YFreaF+28SgxVHQvdHzMBBlJVm6z7/bjw0xgr1aAd4+a2g==}
-    peerDependencies:
-      '@earendil-works/pi-ai': '*'
       '@earendil-works/pi-coding-agent': '*'
       '@earendil-works/pi-tui': '*'
 
@@ -1082,12 +1069,6 @@ packages:
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.84.1 <1.0.0'
 
-  pi-dynamic-models@0.2.0:
-    resolution: {integrity: sha512-QyF5YBZ+ywlSTth7777UO7wWZ0YXZjw8tILA5AUY90lgbBZRoh8MWC64JhYr1SgE4zQhyVPd7VY1w1lT2y2S4A==}
-    engines: {node: '>=22.19.0'}
-    peerDependencies:
-      '@earendil-works/pi-coding-agent': ^1.0.0
-
   pi-effort@0.1.1:
     resolution: {integrity: sha512-Ed24k2ANMjPqYFBV0jsK3uTXsagyabRCL9nuMcWWFaxgbUjP/ILjyRGFSzm4YmcqRBqrJLPCb2Q8aTk+jTO8Ww==}
     deprecated: 'Moved to @machine-made/pi-effort. Install: pi install npm:@machine-made/pi-effort'
@@ -1584,10 +1565,6 @@ snapshots:
       diff: 9.0.0
       grok-mermaid: 0.2.3
       highlight.js: 11.12.0
-
-  '@narumitw/pi-usage@0.71.0':
-    dependencies:
-      '@narumitw/pi-tui-kit': 0.75.1
 
   '@pierre/diffs@1.7.2(@shikijs/themes@4.6.1)':
     dependencies:
@@ -2594,8 +2571,6 @@ snapshots:
   pi-canon@0.3.1: {}
 
   pi-draft-history@0.1.2: {}
-
-  pi-dynamic-models@0.2.0: {}
 
   pi-effort@0.1.1: {}
 
