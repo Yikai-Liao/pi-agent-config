@@ -22,7 +22,7 @@ for kind in ("extensions", "skills"):
 with tempfile.TemporaryDirectory(prefix="pi-package-check-") as agent_dir:
     env = {**os.environ, "PI_CODING_AGENT_DIR": agent_dir, "PI_OFFLINE": "1"}
     command = [
-        "pnpm", "dlx", "@earendil-works/pi-coding-agent@0.87.1",
+        "pnpm", "dlx", "@earendil-works/pi-coding-agent@1.10.0",
         "--offline", "--no-session", "--mode", "rpc", "-e", str(ROOT),
     ]
     try:
@@ -41,6 +41,8 @@ with tempfile.TemporaryDirectory(prefix="pi-package-check-") as agent_dir:
 
 if result.returncode:
     sys.exit(f"Pi exited with {result.returncode}:\n{result.stderr}")
+if "Failed to load extension" in result.stderr or "ERR_MODULE_NOT_FOUND" in result.stderr:
+    sys.exit(f"Pi extension load error:\n{result.stderr}")
 
 responses = []
 for line in result.stdout.splitlines():
@@ -54,7 +56,8 @@ for line in result.stdout.splitlines():
 if len(responses) != 1 or not responses[0].get("success"):
     sys.exit(f"Pi RPC command discovery failed: {responses}; stderr: {result.stderr}")
 commands = {item["name"] for item in responses[0]["data"]["commands"]}
-for name in ("subagents", "memory"):
+expected = ("subagents", "memory", "fold", "goal", "effort", "websearch", "zentui")
+for name in expected:
     if name not in commands:
         sys.exit(f"Pi package did not register /{name}")
-print("Pi resource paths and /subagents, /memory registration verified")
+print("Pi resource paths and commands verified: " + ", ".join(f"/{n}" for n in expected))
