@@ -14,6 +14,9 @@ importers:
       '@juicesharp/rpiv-ask-user-question':
         specifier: 2.16.0
         version: 2.16.0
+      '@machine-made/pi-effort':
+        specifier: 0.1.2
+        version: 0.1.2
       '@narumitw/pi-btw':
         specifier: 0.65.0
         version: 0.65.0
@@ -29,9 +32,6 @@ importers:
       pi-draft-history:
         specifier: 0.1.2
         version: 0.1.2
-      pi-effort:
-        specifier: 0.1.1
-        version: 0.1.1
       pi-fold:
         specifier: 4.3.3
         version: 4.3.3
@@ -148,6 +148,12 @@ packages:
     resolution: {integrity: sha512-T4nN/hlBYhPABUZubxDUj6nW0i+aRBjagHy3GmqJcEzHVpnLMR32V7EDDAwV7d98nmOkcuSdQi7RZPtMwt6VpA==}
     peerDependencies:
       typebox: '*'
+
+  '@machine-made/pi-effort@0.1.2':
+    resolution: {integrity: sha512-uuEhSSPpzPdqnuZG9KZBxmgWRStmD3iTQfah4Ho8fLQA+WtIkrxe2xPdgYTQhQuyzrXV3jcu1tTUripGFj46+w==}
+    peerDependencies:
+      '@earendil-works/pi-ai': '>=0.84.0 <1.0.0'
+      '@earendil-works/pi-coding-agent': '>=0.84.0 <1.0.0'
 
   '@mixmark-io/domino@2.3.0':
     resolution: {integrity: sha512-O6F8Yv5+hw4yegCsSNg52Jc7r3JSL1S5ZnO6uY5AHtEMz0ujWQOwpT43l0TAzW/HoK3HokTsZD32fPqnDl0l7w==}
@@ -1069,13 +1075,6 @@ packages:
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.84.1 <1.0.0'
 
-  pi-effort@0.1.1:
-    resolution: {integrity: sha512-Ed24k2ANMjPqYFBV0jsK3uTXsagyabRCL9nuMcWWFaxgbUjP/ILjyRGFSzm4YmcqRBqrJLPCb2Q8aTk+jTO8Ww==}
-    deprecated: 'Moved to @machine-made/pi-effort. Install: pi install npm:@machine-made/pi-effort'
-    peerDependencies:
-      '@earendil-works/pi-ai': '>=0.84.0 <1.0.0'
-      '@earendil-works/pi-coding-agent': '>=0.84.0 <1.0.0'
-
   pi-fold@4.3.3:
     resolution: {integrity: sha512-BgTiuz34lihKH8BrCnsFOjgTA6hi8f1RHArYBPZwKl8oMjgXUIbezqE1jncSLg334LfX6oaK5XOSrtke1j1adg==}
     engines: {node: '>=22'}
@@ -1519,6 +1518,8 @@ snapshots:
       '@juicesharp/rpiv-config': 2.16.0
 
   '@juicesharp/rpiv-config@2.16.0': {}
+
+  '@machine-made/pi-effort@0.1.2': {}
 
   '@mixmark-io/domino@2.3.0': {}
 
@@ -2571,8 +2572,6 @@ snapshots:
   pi-canon@0.3.1: {}
 
   pi-draft-history@0.1.2: {}
-
-  pi-effort@0.1.1: {}
 
   pi-fold@4.3.3: {}
 

@@ -37,7 +37,7 @@ after `pnpm install --frozen-lockfile`.
   - `pi-subagents`
   - `pi-canon`
   - `pi-draft-history`
-  - `pi-effort`
+  - `@machine-made/pi-effort`
   - `pi-zentui`
 
 The local pnpm registry must be the public npm registry rather than the

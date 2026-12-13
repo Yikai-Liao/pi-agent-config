@@ -9,12 +9,12 @@
   "dependencies": {
     "@ff-labs/pi-fff": "0.11.0",
     "@juicesharp/rpiv-ask-user-question": "2.16.0",
+    "@machine-made/pi-effort": "0.1.2",
     "@narumitw/pi-btw": "0.65.0",
     "@narumitw/pi-goal": "0.55.12",
     "@plannotator/pi-extension": "0.29.26",
     "pi-canon": "0.3.1",
     "pi-draft-history": "0.1.2",
-    "pi-effort": "0.1.1",
     "pi-fold": "4.3.3",
     "pi-subagents": "0.90.0",
     "pi-web-access": "0.48.0",
@@ -23,6 +23,7 @@
   "bundledDependencies": [
     "@ff-labs/pi-fff",
     "@juicesharp/rpiv-ask-user-question",
+    "@machine-made/pi-effort",
     "@narumitw/pi-btw",
     "@narumitw/pi-goal",
     "@plannotator/pi-extension",
@@ -31,7 +32,6 @@
     "pi-fold",
     "pi-subagents",
     "pi-web-access",
-    "pi-effort",
     "pi-zentui"
   ],
   "pi": {
@@ -45,7 +45,7 @@
       "node_modules/pi-canon/extensions",
       "node_modules/pi-draft-history/src/index.ts",
       "node_modules/pi-subagents/index.js",
-      "node_modules/pi-effort/index.ts",
+      "node_modules/@machine-made/pi-effort/index.ts",
       "node_modules/pi-fold/extensions",
       "node_modules/pi-zentui/extensions"
     ],
