@@ -24,6 +24,7 @@ after `pnpm install --frozen-lockfile`.
 
 ## What is tracked
 
+- `agents/`
 - `extensions/`
 - `skills/`
 - Pi package metadata

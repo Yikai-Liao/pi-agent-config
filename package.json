@@ -26,6 +26,11 @@
     "pi-web-access",
     "pi-zentui"
   ],
+  "pi-subagents": {
+    "agents": [
+      "./agents"
+    ]
+  },
   "pi": {
     "extensions": [
       "node_modules/pi-web-access/index.ts",
