@@ -9,3 +9,7 @@ allowBuilds:
   node-pty: true
   protobufjs: true
   sharp: false
+  tree-sitter: true
+  tree-sitter-bash: true
+minimumReleaseAgeExclude:
+  - pi-project-memory@0.2.2

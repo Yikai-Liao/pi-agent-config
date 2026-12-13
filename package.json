@@ -16,6 +16,7 @@
     "pi-canon": "0.3.1",
     "pi-draft-history": "0.1.2",
     "pi-fold": "4.3.3",
+    "pi-project-memory": "0.2.2",
     "pi-subagents": "0.90.0",
     "pi-web-access": "0.48.0",
     "pi-zentui": "0.35.0"
@@ -30,6 +31,7 @@
     "pi-canon",
     "pi-draft-history",
     "pi-fold",
+    "pi-project-memory",
     "pi-subagents",
     "pi-web-access",
     "pi-zentui"
@@ -47,6 +49,7 @@
       "node_modules/pi-subagents/index.js",
       "node_modules/@machine-made/pi-effort/index.ts",
       "node_modules/pi-fold/extensions",
+      "node_modules/pi-project-memory/index.ts",
       "node_modules/pi-zentui/extensions"
     ],
     "skills": [

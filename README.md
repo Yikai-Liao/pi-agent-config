@@ -39,6 +39,7 @@ after `pnpm install --frozen-lockfile`.
   - `pi-draft-history`
   - `@machine-made/pi-effort`
   - `pi-zentui`
+  - `pi-project-memory`
 
 The local pnpm registry must be the public npm registry rather than the
 npmmirror mirror. This is important for `pi-zentui`: the public registry
