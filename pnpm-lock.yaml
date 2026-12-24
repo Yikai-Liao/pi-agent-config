@@ -18,14 +18,14 @@ importers:
         specifier: 0.1.2
         version: 0.1.2
       pi-fold:
-        specifier: 4.4.0
-        version: 4.4.0
+        specifier: 4.4.1
+        version: 4.4.1
       pi-project-memory:
         specifier: 0.2.3
         version: 0.2.3
       pi-subagents:
-        specifier: 0.90.0
-        version: 0.90.0
+        specifier: 0.91.0
+        version: 0.91.0
       pi-web-access:
         specifier: 0.49.0
         version: 0.49.0
@@ -724,8 +724,8 @@ packages:
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.84.1 <1.0.0'
 
-  pi-fold@4.4.0:
-    resolution: {integrity: sha512-v66elaupPRFV4dr6bVgblARSDub7oFQ1Vj9k1v3xGRKN7NYgiMuZqtsjuPknS0FUgKWgRXNdX7aYccR6xLRKzA==}
+  pi-fold@4.4.1:
+    resolution: {integrity: sha512-K4SRVOukqix1k3dHDvcpdOofA7OYLBZp0VlFtY1HMgmoFNDNSTF/ffRLKlUjffSrNo655PEeL1sFB+/q94IxgA==}
     engines: {node: '>=22'}
     peerDependencies:
       '@earendil-works/pi-coding-agent': '*'
@@ -742,8 +742,8 @@ packages:
       '@earendil-works/pi-tui': '*'
       typebox: '*'
 
-  pi-subagents@0.90.0:
-    resolution: {integrity: sha512-C8fc4uXluFCiE9GhTlepSeYPOCZ44v4DfUMa8KTy7DS/6YKGay+ap96d7BzenlkUlM17dnlLUtbB5DlDJOMJ5Q==}
+  pi-subagents@0.91.0:
+    resolution: {integrity: sha512-dLDCSAYWqO9kRz92hA1JFnj7cBA32PDg0Q9TrHSkrx7h/qT3aceG0bNQIMWm6oBSd8Ao7x/Oz1VKyBOzraw9wg==}
     hasBin: true
     peerDependencies:
       '@earendil-works/pi-agent-core': '*'
@@ -1883,7 +1883,7 @@ snapshots:
 
   pi-draft-history@0.1.2: {}
 
-  pi-fold@4.4.0: {}
+  pi-fold@4.4.1: {}
 
   pi-project-memory@0.2.3:
     dependencies:
@@ -1892,7 +1892,7 @@ snapshots:
       tree-sitter-bash: 0.25.1(tree-sitter@0.25.1)
       yaml: 2.9.1
 
-  pi-subagents@0.90.0:
+  pi-subagents@0.91.0:
     dependencies:
       '@js-temporal/polyfill': 0.5.1
       acorn: 8.18.0
