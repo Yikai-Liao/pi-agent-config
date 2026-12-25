@@ -21,8 +21,8 @@ importers:
         specifier: 0.2.3
         version: 0.2.3
       pi-self-compact:
-        specifier: github:Yikai-Liao/pi-self-compact#v0.1.0
-        version: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/75453cfb753939eb1f73a57a06f84874afde11e1
+        specifier: github:Yikai-Liao/pi-self-compact#v0.2.0
+        version: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/aefd1a2c369571fd1369319e793b5b03b2d4fb35
       pi-subagents:
         specifier: 0.91.0
         version: 0.91.0
@@ -735,9 +735,9 @@ packages:
       '@earendil-works/pi-tui': '*'
       typebox: '*'
 
-  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/75453cfb753939eb1f73a57a06f84874afde11e1:
-    resolution: {gitHosted: true, integrity: sha512-TIW6WFYwIRoUJRINorqHtCeiKoRlmVCVhdJsf2IYwR3pp+JtdlOtnTRLkTsWmAPvr+S8OIgtdccREcY+kGLAqg==, tarball: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/75453cfb753939eb1f73a57a06f84874afde11e1}
-    version: 0.1.0
+  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/aefd1a2c369571fd1369319e793b5b03b2d4fb35:
+    resolution: {gitHosted: true, integrity: sha512-NoMLGWcvOZtg3RWSkwMbrF6Sqd+vZNt+bq6o9GOF5yNlFwnLwuvgR/q5mY+iSYvXJQapI7VYWZWh2GcvNbDYaw==, tarball: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/aefd1a2c369571fd1369319e793b5b03b2d4fb35}
+    version: 0.2.0
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@earendil-works/pi-agent-core': '*'
@@ -1892,7 +1892,7 @@ snapshots:
       tree-sitter-bash: 0.25.1(tree-sitter@0.25.1)
       yaml: 2.9.1
 
-  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/75453cfb753939eb1f73a57a06f84874afde11e1: {}
+  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/aefd1a2c369571fd1369319e793b5b03b2d4fb35: {}
 
   pi-subagents@0.91.0:
     dependencies:
