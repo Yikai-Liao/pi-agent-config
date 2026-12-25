@@ -18,8 +18,8 @@ importers:
         specifier: 0.1.2
         version: 0.1.2
       pi-project-memory:
-        specifier: 0.2.3
-        version: 0.2.3
+        specifier: github:Yikai-Liao/pi-project-memory#v0.2.4
+        version: https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/04b5346c55462f8284fe1c7d9ba7f1a2016f8fcb
       pi-self-compact:
         specifier: github:Yikai-Liao/pi-self-compact#v0.2.0
         version: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/aefd1a2c369571fd1369319e793b5b03b2d4fb35
@@ -724,8 +724,9 @@ packages:
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.84.1 <1.0.0'
 
-  pi-project-memory@0.2.3:
-    resolution: {integrity: sha512-TCCDFkQbOCBlLvNMSktnl93FjHace8EHltZwAFH+APugZER8Ie9PfKwoDAOg4J8c8CtiOA6ab+mQg1BkPY3bLw==}
+  pi-project-memory@https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/04b5346c55462f8284fe1c7d9ba7f1a2016f8fcb:
+    resolution: {gitHosted: true, integrity: sha512-oHHoB8/0BJyCR1OpS/UIIOksYS276Rlj/hWkBDxeQsxYm/KoKzJF/jc6lSHCqaongTKZdqKo8461S2/YfHOlvA==, tarball: https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/04b5346c55462f8284fe1c7d9ba7f1a2016f8fcb}
+    version: 0.2.4
     engines: {node: '>=22.19.0'}
     os: [darwin, linux, win32, android]
     peerDependencies:
@@ -1885,7 +1886,7 @@ snapshots:
 
   pi-draft-history@0.1.2: {}
 
-  pi-project-memory@0.2.3:
+  pi-project-memory@https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/04b5346c55462f8284fe1c7d9ba7f1a2016f8fcb:
     dependencies:
       fast-glob: 3.3.3
       tree-sitter: 0.25.1

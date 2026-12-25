@@ -56,6 +56,25 @@ test("applyStickySessionHeaders sets session_id and conversation_id for OpenAI R
 	assert.equal(h1.session_id, "sid-123");
 	assert.equal(h1.conversation_id, "sid-123");
 
+	const hChild: Record<string, string | null | undefined> = { "Session-Id": "  child-sid-999  " };
+	applyStickySessionHeaders(hChild, "parent-sid-123", { provider: "azure", api: "azure-openai-responses", id: "gpt" });
+	assert.equal(hChild.session_id, "child-sid-999");
+	assert.equal(hChild.conversation_id, "child-sid-999");
+
+	const hAbsent: Record<string, string | null | undefined> = {};
+	applyStickySessionHeaders(hAbsent, "fallback-sid-456", {
+		provider: "openai-codex",
+		api: "openai-codex-responses",
+		id: "codex",
+	});
+	assert.equal(hAbsent.session_id, "fallback-sid-456");
+	assert.equal(hAbsent.conversation_id, "fallback-sid-456");
+
+	const hBlankSessionHeader: Record<string, string | null | undefined> = { "session-id": "   " };
+	applyStickySessionHeaders(hBlankSessionHeader, "fallback-sid-789", OPENAI_MODEL);
+	assert.equal(hBlankSessionHeader.session_id, "fallback-sid-789");
+	assert.equal(hBlankSessionHeader.conversation_id, "fallback-sid-789");
+
 	const hCustom: Record<string, string | null | undefined> = { Session_Id: "", conversation_id: null };
 	applyStickySessionHeaders(hCustom, "sid-123", OPENAI_MODEL);
 	assert.equal(hCustom.Session_Id, "");

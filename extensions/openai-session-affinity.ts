@@ -29,7 +29,11 @@ export interface ModelLike {
 }
 
 export function isOpenAiResponsesModel(model: ModelLike | undefined): boolean {
-	return model?.api === "openai-responses" || model?.api === "openai-codex-responses";
+	return (
+		model?.api === "openai-responses" ||
+		model?.api === "openai-codex-responses" ||
+		model?.api === "azure-openai-responses"
+	);
 }
 
 function hasExplicitHeaderCaseInsensitive(headers: Record<string, string | null | undefined>, target: string): boolean {
@@ -42,13 +46,29 @@ function hasExplicitHeaderCaseInsensitive(headers: Record<string, string | null 
 	return false;
 }
 
+function nonEmptyHeaderCaseInsensitive(
+	headers: Record<string, string | null | undefined>,
+	target: string,
+): string | undefined {
+	const expected = target.toLowerCase();
+	for (const [key, value] of Object.entries(headers)) {
+		if (key.toLowerCase() === expected && typeof value === "string") {
+			const trimmed = value.trim();
+			if (trimmed) return trimmed;
+		}
+	}
+	return undefined;
+}
+
 export function applyStickySessionHeaders(
 	headers: Record<string, string | null | undefined>,
 	sessionId: string | undefined,
 	model: ModelLike | undefined,
 ): void {
 	if (!isOpenAiResponsesModel(model)) return;
-	const trimmed = sessionId?.trim();
+	// Honor a per-request session-id header if Pi's runtime populated one for a sub-session,
+	// falling back to the main sessionId.
+	const trimmed = nonEmptyHeaderCaseInsensitive(headers, "session-id") ?? sessionId?.trim();
 	if (!trimmed) return;
 	if (!hasExplicitHeaderCaseInsensitive(headers, "session_id")) {
 		headers.session_id = trimmed;
