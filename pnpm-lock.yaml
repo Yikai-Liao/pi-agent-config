@@ -30,8 +30,8 @@ importers:
         specifier: 0.49.0
         version: 0.49.0
       pi-zentui:
-        specifier: 0.35.0
-        version: 0.35.0
+        specifier: 0.36.0
+        version: 0.36.0
 
 packages:
 
@@ -783,15 +783,15 @@ packages:
       '@earendil-works/pi-tui':
         optional: true
 
-  pi-zentui@0.35.0:
-    resolution: {integrity: sha512-iI/gJnJJYBK2p1PRJFXPKEaGsYB1MvheQBXZlABzOMqq3koFyDKPmWlLaETdic70ZJmYoi0t+zb5H5uj7S40ww==}
+  pi-zentui@0.36.0:
+    resolution: {integrity: sha512-IIz5uuGqFyNtubxGXVsbGgdGletKjBTt6MGGCGQ0uUj9BcQ9thAGcsDO/IxAbiXjpLaggZTg2KsXzMKoLkBkkA==}
     peerDependencies:
-      '@earendil-works/pi-ai': '>=1.0.0'
-      '@earendil-works/pi-coding-agent': '>=1.0.0'
-      '@earendil-works/pi-tui': '>=1.0.0'
-      '@oh-my-pi/pi-ai': '>=18.4.10'
-      '@oh-my-pi/pi-coding-agent': '>=18.4.10'
-      '@oh-my-pi/pi-tui': '>=18.4.10'
+      '@earendil-works/pi-ai': '>=1.10.0'
+      '@earendil-works/pi-coding-agent': '>=1.10.0'
+      '@earendil-works/pi-tui': '>=1.10.0'
+      '@oh-my-pi/pi-ai': '>=19.2.0'
+      '@oh-my-pi/pi-coding-agent': '>=19.2.0'
+      '@oh-my-pi/pi-tui': '>=19.2.0'
     peerDependenciesMeta:
       '@earendil-works/pi-ai':
         optional: true
@@ -1920,7 +1920,7 @@ snapshots:
       - canvas
       - supports-color
 
-  pi-zentui@0.35.0: {}
+  pi-zentui@0.36.0: {}
 
   picomatch@2.3.2: {}
 
