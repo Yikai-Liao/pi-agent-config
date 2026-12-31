@@ -21,8 +21,8 @@ importers:
         specifier: github:Yikai-Liao/pi-project-memory#v0.2.5
         version: https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/a6d3d6c4e37dbe581be2b996ce3dc94dc809d4ed
       pi-self-compact:
-        specifier: github:Yikai-Liao/pi-self-compact#v0.2.0
-        version: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/aefd1a2c369571fd1369319e793b5b03b2d4fb35
+        specifier: github:Yikai-Liao/pi-self-compact#v0.3.0
+        version: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/3a4c3a77e0d9570fa1314f9fa0cdef29f4a43aa7
       pi-subagents:
         specifier: 0.91.0
         version: 0.91.0
@@ -736,9 +736,9 @@ packages:
       '@earendil-works/pi-tui': '*'
       typebox: '*'
 
-  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/aefd1a2c369571fd1369319e793b5b03b2d4fb35:
-    resolution: {gitHosted: true, integrity: sha512-NoMLGWcvOZtg3RWSkwMbrF6Sqd+vZNt+bq6o9GOF5yNlFwnLwuvgR/q5mY+iSYvXJQapI7VYWZWh2GcvNbDYaw==, tarball: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/aefd1a2c369571fd1369319e793b5b03b2d4fb35}
-    version: 0.2.0
+  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/3a4c3a77e0d9570fa1314f9fa0cdef29f4a43aa7:
+    resolution: {gitHosted: true, integrity: sha512-DAE1kOJcf+uo3BCx15xjAy6tsUjGEd8oRzmK9ecsMlxXVewOcc171SU2ErO0DlwqHx8Ae0whTulGDHLdUAZ6hA==, tarball: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/3a4c3a77e0d9570fa1314f9fa0cdef29f4a43aa7}
+    version: 0.3.0
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@earendil-works/pi-agent-core': '*'
@@ -1893,7 +1893,7 @@ snapshots:
       tree-sitter-bash: 0.25.1(tree-sitter@0.25.1)
       yaml: 2.9.1
 
-  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/aefd1a2c369571fd1369319e793b5b03b2d4fb35: {}
+  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/3a4c3a77e0d9570fa1314f9fa0cdef29f4a43aa7: {}
 
   pi-subagents@0.91.0:
     dependencies:
