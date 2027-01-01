@@ -23,6 +23,28 @@ from disk. Accounts, settings, sessions and extension caches are not part of the
 The offline fixture covers command discovery, compact, memory, steer, Code Mode, worker
 assets and terminal startup, not a paid model request.
 
+## Sync managed Linux hosts
+
+Run on tkbook **after** the GitHub release is published. The default is the whole
+fleet, beginning with the local canary. To catch up an offline node, name it explicitly:
+
+```bash
+scripts/sync-fleet v0.3.2
+scripts/sync-fleet v0.3.2 mechanic
+```
+
+The script resolves the published tag, verifies the runtime archive, and installs
+frozen production dependencies from the tagged tree, not your working files.
+It needs GitHub CLI access, Node/pnpm, SSH aliases and GNU tar with zstd. Targets
+must already use the managed release layout and have Bun and FFmpeg (or the
+previous release's pinned FFmpeg). No credentials are copied.
+Each host verifies files before switching, backs up settings and launcher links
+in `~/.pi/agent/backups/pi-fleet.*`, and rolls back if activation checks fail.
+Repeat runs verify the active release. A failed local canary stops the rollout;
+other failures are listed at the end with a nonzero exit. Restart Pi to pick up
+the new runtime. Remove any separate trial copy of the skill extension if it
+differs from the release; the installer only retires identical copies.
+
 ## Codex subscription usage
 
 For official `/login openai`, run `/codex-usage` after a response that included Codex rate
@@ -79,6 +101,16 @@ provides the `0.24.0` tarball, while the mirror returned
 `extensions/steer-continuity.ts` ships with the package as of v0.2.0. Remove any separately loaded copy before upgrading. It identifies delivered interactive/RPC steers, adds a conditional note only in model context, and records delivery and settlement metadata. It never issues a follow-up, claims the task is done, or reopens a stopped run. A text fingerprint is stored in the session, not a second copy of the prompt. Ordinary prompts, queued follow-ups and extension inputs are not marked. Test with `node --test tests/*.test.mts` on Node 24.
 
 The compact memory prompt must load **after** `pi-project-memory`. It expects a shared `agy-memory` CLI for locked writes. Avoid also loading the upstream copies of extensions replaced by a local profile.
+
+### Skill mentions (v0.3.2)
+
+Type `$` in the editor, narrow the list by name, then use ↑/↓ and Tab.
+For example: `Use $agentic-review to review the patch, then $clarity to edit the report.`
+Pi loads each referenced skill once, in mention order, and keeps the request intact.
+Only exact names from the current skill list expand. Use a space before `$` for
+automatic suggestions. Escape a literal mention with a backslash or use backticks.
+Slash commands (including `/skill:name`) keep their original behavior.
+In a shell, single-quote the prompt: `pi -p '$clarity edit README.md'`.
 
 ### Native audio (v0.3.1)
 

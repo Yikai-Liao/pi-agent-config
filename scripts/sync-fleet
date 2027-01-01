@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Run on tkbook. Sync an already published release, never the caller's working tree.
+set -euo pipefail
+umask 077
+export TMPDIR="$HOME/code/.tmp"
+repo=Yikai-Liao/pi-agent-config
+fleet=(tkbook g3090-01 g3090-02 nas-01 forum-01 forum-02 g2080-01 us-agent mechanic)
+tag=${1:-}
+if [[ ! $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "Usage: scripts/sync-fleet vX.Y.Z [${fleet[*]}]" >&2
+  exit 2
+fi
+shift
+if (($# == 0)); then set -- "${fleet[@]}"; fi
+for host in "$@"; do
+  [[ " ${fleet[*]} " == *" $host "* && -n $host && $host != *' '* ]] || {
+    echo "Unknown host: $host" >&2
+    exit 2
+  }
+done
+[[ $(hostname -s) == cachy-tk16 ]] || {
+  echo 'Run on tkbook' >&2
+  exit 2
+}
+mkdir -p "$TMPDIR"
+work=$(mktemp -d "$TMPDIR/pi-sync.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+cd "$(dirname "$0")/.."
+commit=$(gh api "repos/$repo/commits/$tag" --jq .sha)
+if ! git cat-file -e "$commit^{commit}" 2>/dev/null; then git fetch origin "refs/tags/$tag"; fi
+mkdir -p "$work/release/bin" "$work/release/plugins"
+git archive "$commit" package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc agents extensions skills |
+  tar -xf - -C "$work/release/plugins"
+git archive "$commit" scripts/fleet scripts/pi-launch | tar -xf - -C "$work"
+cd "$work"
+install -m700 scripts/pi-launch release/bin/pi
+cp scripts/fleet/pi-probe.mjs release/
+gh release download "$tag" -R "$repo" -p pi-linux-x64.tar.gz -p SHA256SUMS
+[[ $(sha256sum pi-linux-x64.tar.gz) == "$(<SHA256SUMS)" ]]
+tar -xzf pi-linux-x64.tar.gz -C release
+runtime=$(release/pi-linux-x64/pi --version)
+[[ $runtime =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+name=pi-$runtime-config-${tag#v}
+(
+  cd release/plugins
+  [[ v$(node -p 'require("./package.json").version') == "$tag" ]]
+  pnpm install --prod --prefer-offline --frozen-lockfile --reporter=append-only
+  # Exclude host-specific store paths and install metadata.
+  rm -rf .npmrc pnpm-workspace.yaml node_modules/.modules.yaml node_modules/.pnpm{,-workspace-state-v1.json}
+  [[ -z $(find node_modules -type l -lname '/*' -print -quit) ]]
+)
+(
+  cd release
+  echo "$commit" >revision
+  find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >../files.sha256
+  mv ../files.sha256 .
+)
+digest=$(sha256sum release/files.sha256 | cut -d' ' -f1)
+echo "$name $commit manifest=$digest"
+
+sync_one() {
+  local host=$1 stage dest
+  local -a remote=()
+  if [[ $host != tkbook ]]; then
+    remote=(ssh -oBatchMode=yes -oConnectTimeout=8 -oServerAliveInterval=15 -oServerAliveCountMax=3 "$host")
+  fi
+  stage=$("${remote[@]}" bash -s -- prepare "$name" "$digest" <scripts/fleet/pi-install.sh)
+  if [[ $stage == current ]]; then
+    echo 'Already verified'
+    return
+  fi
+  [[ $stage =~ ^pi-[0-9.]+-config-[0-9.]+\.stage\.[[:alnum:]]{8}$ ]]
+  dest=.local/share/pi/releases/$stage
+  if [[ $host == tkbook ]]; then
+    cp -a --reflink=auto release/. "$HOME/$dest/"
+  else
+    tar -C release --zstd -cf - . | "${remote[@]}" "export TMPDIR=\$HOME/code/.tmp; tar -C $dest --zstd --no-same-owner -xf -"
+  fi
+  "${remote[@]}" bash -s -- activate "$name" "$digest" "$stage" <scripts/fleet/pi-install.sh
+}
+
+# Keep errexit active inside each deployment, even when another host is offline.
+failed=()
+for host in "$@"; do
+  echo "== $host =="
+  sync_one "$host" &
+  if ! wait "$!"; then
+    failed+=("$host")
+    if [[ $host == tkbook ]]; then
+      echo 'Local canary failed; stopping' >&2
+      exit 1
+    fi
+  fi
+done
+if ((${#failed[@]})); then
+  echo "Not synced: ${failed[*]}" >&2
+  exit 1
+fi
