@@ -80,20 +80,15 @@ provides the `0.24.0` tarball, while the mirror returned
 
 The compact memory prompt must load **after** `pi-project-memory`. It expects a shared `agy-memory` CLI for locked writes. Avoid also loading the upstream copies of extensions replaced by a local profile.
 
-### Native audio (v0.3.0)
+### Native audio (v0.3.1)
 
-The package registers `/audio`. Remove any standalone copy of `native-audio.ts` before upgrading, then run `/reload`. Requires FFmpeg with libopus (music) and libmp3lame (speech). Use trusted, standalone local media only.
+Use `Listen to @demo.wav` or `@"mix demo.flac" Describe the bass line.` in Pi. Selecting a completion can remove the @; the model can then use `read` on the path. For a specific excerpt ask it to read e.g. seconds 12–20. The existing `read` tool accepts optional `start` and `duration` (seconds) and `question` for media, and delegates other paths to Pi. Use trusted local media only. Both explicit references and model reads can upload audio.
 
-```text
-/audio --start 12 --duration 8 "mix demo.flac"
-/audio --speech interview.wav
-/audio --codex --duration 15 "mix demo.flac" Describe the chords and melody.
-/audio --send --start 12 --duration 8 "mix demo.flac" Identify the bass line.
-```
+`/audio` only shows or changes session settings: `/audio [auto|direct|off] [music|speech] [1-60]`. Defaults: auto, music, 60 seconds. Music uses Ogg Opus 192 kbps constrained VBR at 48 kHz; speech uses 48 kbps mono MP3 at 24 kHz. Requires FFmpeg with libopus and libmp3lame.
 
-Without `--codex` or `--send`, the command writes a private preview to `~/code/.tmp/pi-audio-*/clip.opus` (speech: `clip.mp3`) and prints its path. Delete it when finished. Music uses Ogg Opus at 48 kHz with 192 kbps constrained VBR, preserving stereo. Speech uses 48 kbps mono MP3 at 24 kHz. Only the first audio track is used, at most 60 seconds per command. Analyze the original for precise timing or timbre; both codecs are lossy.
+Official Codex Astra receives the recording in the current request. In auto mode unsupported official OpenAI/Codex models use a separate Codex Astra request with just the clip and question, not history or tools. This needs a local Codex login. Direct mode disables fallback; off disables both paths. Audio bytes are transient, not session content. Other extensions logging outbound requests can see audio.
 
-`--codex` sends the clip and question to `openai-codex/gpt-6.3-astra` using Pi’s Codex login, without the conversation or tools. It returns text and token counts to your session without changing its model. Live tests confirmed native audio on this route; `gpt-6.2-sol` rejected audio. In MP3 tests, a 60-second music clip added about 1,240 input tokens at both 48 and 192 kbps. The displayed input count also includes the prompts.
+For CLI use `pi -p 'Listen to @demo.wav'`. The fleet launcher (`scripts/pi-launch` installed as `<release>/bin/pi`) also handles `pi -p @demo.wav 'What do you hear?'`. Without the launcher upstream Pi treats standalone @ arguments as text files before extensions run.
 
 `--send` uses the current official GPT-6.3 Astra route and conversation. OpenAI subscription sharing rejected `input_audio` (HTTP 400), so the command blocks that route locally. The API key path is unverified. Tool steps and retries can resend audio during the run. Later turns retain text, not audio. Extensions that log request payloads may see encoded audio.
 

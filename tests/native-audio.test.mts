@@ -4,13 +4,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import register, { encodeClip, parseAudio } from "../extensions/native-audio.ts";
+import { audioSession, configure, defaults, encodeClip, references } from "../extensions/audio/core.ts";
 
 const mediaAvailable = ["ffmpeg", "ffprobe"].every(cmd => spawnSync(cmd, ["-version"]).status === 0);
 
 function fixture() {
   const handlers: Record<string, Function> = {};
-  const messages: string[] = [];
   const notifications: string[] = [];
   const model = { provider: "openai-codex", api: "openai-codex-responses", id: "gpt-6.3-astra",
     baseUrl: "https://chatgpt.com/backend-api" };
@@ -22,42 +21,31 @@ function fixture() {
     },
     ui: { notify: (text: string) => notifications.push(text) },
   };
-  register({
+  const read = audioSession({
     on: (event: string, handler: Function) => { handlers[event] = handler; },
     registerCommand: (name: string, command: any) => { handlers[name] = command.handler; },
-    sendMessage: (message: any, options: any) => {
-      assert.equal(options.triggerTurn, true);
-      messages.push(message.content);
-    },
   } as any);
-  return { handlers, ctx, messages, notifications };
+  return { handlers, ctx, read, notifications };
 }
 
-test("local music is the default; questions and remote sources cannot implicitly cause upload", () => {
-  assert.deepEqual(parseAudio('"a b.flac"'), {
-    path: "a b.flac", route: "local", start: 0, duration: 60, speech: false, prompt: "",
-  });
-  assert.equal(parseAudio("--send --start 1.5 --duration 5 'a b.m4a' What chord?").prompt, "What chord?");
-  for (const invalid of ["", "song.wav question", "https://x/file.wav", "file.m3u8", "--start -1 x.wav",
-    "--duration 0 x.wav", "--duration 61 x.wav", "--start NaN x.wav", "--upload x.wav", "--codex --send x.wav",
-    '"missing end.wav']) {
-    assert.throws(() => parseAudio(invalid));
-  }
+test("only explicit media references are expanded, quoted paths work", () => {
+  assert.deepEqual(references('@"a b.flac" @demo.wav listen'), { paths: ["a b.flac", "demo.wav"], question: "listen" });
+  assert.deepEqual(references("x@demo.wav @foo.ts song.wav `@song.wav`").paths, []);
+  assert.deepEqual(configure(defaults, "direct speech 15"), { mode: "direct", speech: true, duration: 15 });
+  for (const arg of ["--send demo.wav", "61", "0", "-1", "NaN"]) assert.throws(() => configure(defaults, arg));
 });
 
-test("subscription sharing and unofficial routes stop before reading any file", async () => {
-  const { handlers, ctx, notifications, messages } = fixture();
-  Object.assign(ctx.model, { provider: "openai", api: "openai-responses", baseUrl: "https://api.openai.com/v1" });
-  await handlers.audio("--send missing.wav", ctx);
-  assert.match(notifications.pop()!, /OAuth/);
-  ctx.modelRegistry.isUsingOAuth = () => false;
-  ctx.modelRegistry.getProvider = () => ({ ...ctx.model, baseUrl: "https://api.openai.com.evil.invalid/v1" });
-  await handlers.audio("--send missing.wav", ctx);
-  assert.match(notifications.pop()!, /转发/);
-  assert.deepEqual(messages, []);
+test("off, unsupported routes, and extension-generated input never attach audio", async () => {
+  const { handlers, ctx, read } = fixture();
+  ctx.model.baseUrl = "https://proxy.invalid";
+  await assert.rejects(read(ctx as any, "missing.wav"), /转发/);
+  await handlers.audio("off", ctx);
+  await assert.rejects(read(ctx as any, "missing.wav"), /关闭/);
+  await handlers.audio("auto", ctx);
+  assert.equal(await handlers.input({ source: "extension", text: "@missing.wav" }, ctx), undefined);
 });
 
-test("FFmpeg encodes bounded music and speech, and only the marked turn gets the audio", {
+test("FFmpeg encodes bounded music and speech; bytes only accompany the matching request", {
   skip: !mediaAvailable,
 }, async t => {
   const root = mkdtempSync(join(tmpdir(), "pi-audio-test-"));
@@ -67,7 +55,7 @@ test("FFmpeg encodes bounded music and speech, and only the marked turn gets the
     "aevalsrc=0.2*sin(2*PI*261.63*t)|0.2*sin(2*PI*392*t):s=44100:d=4",
     "-metadata", "title=PRIVATE_TITLE", file]);
   for (const [speech, rate, channels, bitrate] of [[false, 48000, 2, 192000], [true, 24000, 1, 48000]] as const) {
-    const bytes = await encodeClip(parseAudio(`${speech ? "--speech " : ""}--start 1 --duration 2 "${file}"`), root);
+    const bytes = await encodeClip({ path: file, speech, start: 1, duration: 2 }, root);
     assert.ok(!bytes.includes("PRIVATE_TITLE"));
     assert.ok(Math.abs(bytes.length - bitrate * 2 / 8) < (speech ? 2000 : 8000));
     const pcm = execFileSync("ffmpeg", ["-v", "error", "-i", "pipe:0", "-f", "s16le", "pipe:1"], { input: bytes });
@@ -77,46 +65,43 @@ test("FFmpeg encodes bounded music and speech, and only the marked turn gets the
     assert.deepEqual([stream.codec_name, Number(stream.sample_rate), stream.channels],
       [speech ? "mp3" : "opus", rate, channels]);
   }
-  await assert.rejects(encodeClip(parseAudio(`--start 99 "${file}"`), root));
+  for (const start of [99, -1, NaN]) {
+    await assert.rejects(encodeClip({ path: file, speech: false, start, duration: 2 }, root));
+  }
 
-  const { handlers, ctx, messages, notifications } = fixture();
+  const { handlers, ctx, read } = fixture();
   const hook = (payload: any) => handlers.before_provider_request({ payload }, ctx);
-  const prior = { role: "user", content: [{ type: "input_text", text: "ordinary prompt" }] };
-  const payload = { model: ctx.model.id, input: [prior] };
-  let attached = false;
-  ctx.waitForIdle = async () => {
-    assert.equal(hook(payload), undefined);
-    const message = { role: "user", content: [{ type: "input_text", text: messages[0] }] };
-    payload.input.push(message);
-    const sent = hook(payload);
-    assert.equal(sent.input[0], prior);
-    assert.equal(message.content.length, 1);
-    const audio = sent.input[1].content[1];
-    assert.equal(audio.type, "input_audio");
-    assert.match(audio.audio_url, /^data:audio\/ogg;base64,/);
-    assert.doesNotMatch(messages[0], /base64|music sample|PRIVATE_TITLE/);
-    assert.equal(hook(sent), undefined);
-    handlers.agent_settled();
-    assert.equal(hook(payload), undefined);
-    attached = true;
-  };
-  await handlers.audio(`--send "${file}" 和弦？`, ctx);
-  assert.deepEqual(notifications, []);
-  assert.equal(attached, true);
+  const output = await read(ctx as any, file, "", 1, 2);
+  const payload = { model: ctx.model.id, input: [{ type: "function_call_output", output }] };
+  assert.equal(hook({ ...payload, input: [] }), undefined);
+  assert.doesNotMatch(JSON.stringify(payload), /base64|PRIVATE_TITLE/);
+  const sent = hook(payload);
+  assert.equal(sent.input[0], payload.input[0]);
+  assert.equal(sent.input[1].role, "user");
+  assert.match(sent.input[1].content[1].audio_url, /^data:audio\/ogg;base64,/);
+  assert.equal(hook(sent), undefined);
+  handlers.message_end({ message: { role: "assistant", stopReason: "toolUse" } });
   assert.equal(hook(payload), undefined);
+
+  const result = await handlers.input({ source: "rpc", text: `@"${file}" listen` }, ctx);
+  const prompt = { model: ctx.model.id, input: [{ role: "user", content: [{ type: "input_text", text: result.text }] }] };
+  assert.doesNotMatch(result.text, /base64/);
+  assert.equal(hook(prompt).input[0].content[1].type, "input_audio");
+  handlers.agent_settled();
+  assert.equal(hook(prompt), undefined);
 });
 
-test("--codex isolates the request, checks the resolved route and returns only text to the main session", {
+test("auto sends only the clip and question to Codex; direct refuses unsupported models", {
   skip: !mediaAvailable,
 }, async t => {
   const root = mkdtempSync(join(tmpdir(), "pi-audio-isolated-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const file = join(root, "preview.wav");
   execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", file]);
-  const { handlers, ctx, messages } = fixture();
+  const { handlers, ctx, read } = fixture();
   const codex = { ...ctx.model };
   Object.assign(ctx.model, { provider: "openai", api: "openai-responses", baseUrl: "https://api.openai.com/v1" });
-  ctx.modelRegistry.getProvider = () => codex;
+  Object.assign(ctx.modelRegistry, { getProvider: (id: string) => id === "openai" ? ctx.model : codex });
   Object.assign(ctx.modelRegistry, {
     find: () => codex,
     async complete(model: any, context: any, options: any) {
@@ -137,18 +122,12 @@ test("--codex isolates the request, checks the resolved route and returns only t
       };
     },
   });
-  register({
-    on() {},
-    registerCommand: (name: string, command: any) => { handlers[name] = command.handler; },
-    sendMessage: (message: any, options: any) => {
-      assert.equal(options.triggerTurn, false);
-      messages.push(message.content);
-    },
-  } as any);
-  await handlers.audio(`--codex "${file}" identify`, ctx);
+  await handlers.audio("direct", ctx);
+  await assert.rejects(read(ctx as any, file), /不支持/);
+  await handlers.audio("auto", ctx);
+  const answer = await read(ctx as any, file, "identify");
   assert.equal(ctx.model.provider, "openai");
-  assert.equal(messages.length, 1);
-  assert.match(messages[0], /440Hz/);
-  assert.match(messages[0], /输入 100 · 输出 8 tokens/);
-  assert.doesNotMatch(messages[0], /base64|preview.wav/);
+  assert.match(answer, /440Hz/);
+  assert.match(answer, /输入 100 · 输出 8 tokens/);
+  assert.doesNotMatch(answer, /base64|preview.wav/);
 });

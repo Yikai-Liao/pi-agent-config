@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Install as <release>/bin/pi. Keep binary media out of Pi's CLI @text-file reader.
+set -euo pipefail
+export TMPDIR="$HOME/code/.tmp"
+mkdir -p "$TMPDIR"
+launcher=$(readlink -f -- "$0")
+release=${launcher%/bin/pi}
+if [[ -x $release/bin/ffmpeg ]]; then export PATH="$release/bin:$PATH"; fi
+
+args=()
+media='\.(wav|flac|aiff?|mp3|m4a|mp4|mov|mkv|webm|ogg|opus|aac)'
+shopt -s nocasematch
+while (( $# )); do
+  arg=$1
+  shift
+  if [[ $arg == @* && $arg =~ $media([\"\']?)([[:space:]，。！？；：]|$) ]]; then
+    # A leading space makes this a prompt instead of an upstream @file argument.
+    if [[ $arg =~ $media$ && ( -f ${arg:1} || $arg != *[[:space:]]* ) ]]; then
+      arg=" @\"${arg:1}\""
+      if (( $# )) && [[ $1 != [-@]* ]]; then
+        arg+=" $1"
+        shift
+      fi
+    else
+      arg=" $arg"
+    fi
+  fi
+  args+=("$arg")
+done
+exec "$release/pi-linux-x64/pi" "${args[@]}"
