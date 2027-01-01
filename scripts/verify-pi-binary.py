@@ -11,6 +11,7 @@ import pty
 import select
 import shutil
 import signal
+from statistics import median
 import subprocess as sp
 import sys
 import tempfile
@@ -52,10 +53,11 @@ def command(package, cache, *, profile=False, baseline=False, fixture=False):
     return args + ['--'] + (['/tools/node', '/pi/dist/bundle/cli.js'] if baseline else ['/pi/pi'])
 
 
-def discovery(cmd, label):
+def discovery(cmd, label, *, profile=True):
     data = b'{"id":"c","type":"get_commands"}\n{"id":"s","type":"get_state"}\n'
     start = time.monotonic()
-    run = sp.run(cmd + RPC, input=data, capture_output=True, timeout=120)
+    options = [] if profile else ['--provider', 'openai', '--model', 'gpt-6.3-astra']
+    run = sp.run(cmd + RPC + options, input=data, capture_output=True, timeout=120)
     elapsed = time.monotonic() - start
     require(run.returncode == 0 and not run.stderr.strip(), label + ' startup/diagnostic')
     events = [json.loads(line) for line in run.stdout.split(b'\n') if line]
@@ -63,12 +65,35 @@ def discovery(cmd, label):
     replies = {e['id']: e['data'] for e in events if e['type'] == 'response' and e.get('success')}
     names = sorted(c['name'] for c in replies['c']['commands'])
     state = replies['s']
+    if not profile:
+        require('memory' not in names and 'subagents' not in names, label + ' unexpected plugins')
+        return names, elapsed
     require('goal' not in names and all(names.count(n) == 1 for n in
-            ['memory', 'effort', 'subagents', 'zentui', 'websearch']), label + ' commands')
+            ['memory', 'effort', 'subagents', 'zentui', 'websearch', 'codemode-view', 'audio']), label + ' commands')
     require((state['model']['provider'], state['model']['id'], state['thinkingLevel']) ==
             ('openai', 'gpt-6.3-astra', 'medium'), label + ' model or effort')
-    print(f'{label}: {len(names)} commands, openai/gpt-6.3-astra medium; {elapsed:.3f}s incl. exit', flush=True)
-    return names
+    return names, elapsed
+
+
+def compare_startup(reference, binary, *, profile, samples):
+    # Fresh processes, alternating order. Only the first pair has a fresh Jiti cache.
+    expected = None
+    times = {'npm': [], 'binary': []}
+    pair = [('npm', reference), ('binary', binary)]
+    for _ in range(samples + 1):
+        for label, cmd in pair:
+            names, elapsed = discovery(cmd, label, profile=profile)
+            if expected is None:
+                expected = names
+            require(names == expected, label + ' command names differ from npm reference')
+            times[label].append(elapsed)
+        pair.reverse()
+    rows = []
+    for label, values in times.items():
+        first, warm = values[0], median(values[1:])
+        mode = 'plugins' if profile else 'bare'
+        rows.append(f'| {mode} | {label} | {len(expected)} | {first:.3f} | {warm:.3f} |')
+    return rows
 
 
 def hooks(cmd):
@@ -102,13 +127,13 @@ def hooks(cmd):
             send('steer', message='pause this task')
             until('agent_settled')
             # A separate, synthetic long turn leaves an evictable prefix for the
-            # real self-compact hook without modifying any compaction settings.
+            # built-in Pi Kit compaction hook without modifying any compaction settings.
             send('prompt', message='padding ' * 12000)
             until('agent_settled')
             send('compact', customInstructions='offline test')
             result = until('compact')
             require(result['details']['kind'] == 'warm-prefix-summary' and
-                    result['details']['metrics']['hook'] == 'session_before_compact', 'self-compact')
+                    result['details']['metrics']['hook'] == 'session_before_compact', 'compaction')
             # Read-only runner preflight; never launch a child agent.
             send('prompt', message='/subagents-doctor')
             until('prompt', doctor=True)
@@ -166,19 +191,29 @@ def main(binary):
         require(version.returncode == 0 and version.stdout.strip() == b'1.12.0', 'version')
         print('ELF: 1.12.0, empty profile')
         pkg = Path(os.environ.get('PI_NPM_CLI') or shutil.which('pi')).resolve().parents[2]
+        samples = int(os.environ.get('PI_STARTUP_SAMPLES', '1'))
+        require(1 <= samples <= 20, 'PI_STARTUP_SAMPLES must be 1..20')
+        rows = compare_startup(command(pkg, node_cache, baseline=True), empty,
+                               profile=False, samples=samples)
         (agent / 'settings.json').write_text(json.dumps({
             'packages': ['/plugins'], 'defaultProvider': 'openai', 'defaultModel': 'gpt-6.3-astra',
             'defaultThinkingLevel': 'medium', 'defaultTools': ['+codemode'], 'codemode': {'mode': 'on'},
             'compaction': {'keepRecentTokens': 8000},
         }))
         reference = command(pkg, node_cache, profile=True, baseline=True)
-        expected = discovery(reference, 'npm fresh Jiti')
-        require(discovery(reference, 'npm reused Jiti') == expected, 'unstable npm reference')
         actual = command(binary.parent, bun_cache, profile=True)
-        for label in ('binary fresh Jiti', 'binary reused Jiti'):
-            require(discovery(actual, label) == expected, 'command names differ from npm reference')
+        rows += compare_startup(reference, actual, profile=True, samples=samples)
+        report = '\n'.join([
+            f'Pi 1.12.0 offline RPC through exit; ELF {binary.stat().st_size / 2**20:.1f} MiB.', '',
+            f'| Profile | Runtime | Commands | First (s) | Next {samples} median (s) |',
+            '|---|---|---:|---:|---:|', *rows,
+        ])
+        print(report, flush=True)
         hooks(command(binary.parent, bun_cache, profile=True, fixture=True))
         terminal(actual)
+        if summary := os.environ.get('GITHUB_STEP_SUMMARY'):
+            with open(summary, 'a', encoding='utf-8') as output:
+                print(report, file=output)
 
 
 if __name__ == '__main__':

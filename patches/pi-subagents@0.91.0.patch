@@ -1,0 +1,142 @@
+diff --git a/src/runs/background/async-execution.js b/src/runs/background/async-execution.js
+index a4904db18eeae25140c90783b27499e40dcad665..a6db369a666bb2d0eadde700078deacacf4247fe 100644
+--- a/src/runs/background/async-execution.js
++++ b/src/runs/background/async-execution.js
+@@ -27,7 +27,7 @@ import { resolveRuntimeModulePath } from "../../shared/runtime-module-path.js";
+ import { backgroundProcessOptions } from "../shared/background-process-options.js";
+ import { normalizeSkillInput, resolveSkillsWithFallback } from "../../agents/skills.js";
+ import { PI_CODING_AGENT_PACKAGE_ROOT_ENV, PROMPT_REDACTED, resolveChildCwd } from "../../shared/utils.js";
+-import { resolveEffectiveSubagentModel, resolveModelOrigin, resolveModelSelection, resolveSubagentModelOverride } from "../shared/model-resolution.js";
++import { externalJobForModel, resolveEffectiveSubagentModel, resolveModelOrigin, resolveModelSelection, resolveSubagentModelOverride } from "../shared/model-resolution.js";
+ import { resolveToolTimeoutMs, toolTimeoutFromEnv } from "../shared/tool-timeout.js";
+ import { resolveModelScopesForAgent } from "../shared/model-scope.js";
+ import { findModelInfo, resolveEffectiveThinking } from "../../shared/model-info.js";
+@@ -915,7 +915,9 @@ export function buildAsyncRunnerSteps(id, params) {
+         };
+     };
+     const buildSeqStep = (s, sessionFile, behaviorCwd, progressPrecreated = false, resolvedBehavior, flatIndex, parallelOutputNamespace, runFanoutPath) => {
+-        const a = agents.find((x) => x.name === s.agent);
++        const configured = agents.find((x) => x.name === s.agent);
++        const routed = externalJobForModel(s.model);
++        const a = routed ? { ...configured, runner: routed } : configured;
+         const effectiveBehavior = resolvedBehavior ?? suppressProgressForReadOnlyTask(resolveStepBehavior(a, buildStepOverrides(s), chainSkills), s.task, originalTask);
+         const requestedMachine = s.machine ?? launchMachine ?? a.machine;
+         const externalRunner = a.runner?.type === "external-cli" || a.runner?.type === "external-job";
+@@ -950,7 +952,7 @@ export function buildAsyncRunnerSteps(id, params) {
+         const claudeCodeAdapter = a.runner?.type === "external-cli" && isClaudeCodeAdapterId(a.runner.adapter);
+         if (externalRunner) {
+             const unsupported = [];
+-            if (s.model !== undefined && !claudeCodeAdapter)
++            if (s.model !== undefined && !claudeCodeAdapter && !routed)
+                 unsupported.push("model override");
+             if (effectiveBehavior.outputSchema !== undefined)
+                 unsupported.push("structured output");
+@@ -1018,7 +1020,7 @@ export function buildAsyncRunnerSteps(id, params) {
+         const modelScopes = resolveModelScopesForAgent(ctx.modelScope, a.name, ctx.currentModel, ctx.scopedModelIds);
+         const modelOrigin = resolveModelOrigin({ explicitModel: s.model, agentModel: a.model, parentModel: ctx.currentModel });
+         const primaryModelFromParent = modelOrigin === "inherited";
+-        const primaryModel = externalRunner ? undefined : resolveEffectiveSubagentModel(s.model, a.model, ctx.currentModel, availableModels, a.modelProvider ?? ctx.currentModelProvider, { scope: modelScopes, source: modelOrigin === "explicit" ? "explicit" : "inherited", knownProviders: ctx.knownProviders });
++        const primaryModel = externalRunner && !routed ? undefined : resolveEffectiveSubagentModel(s.model, a.model, ctx.currentModel, availableModels, a.modelProvider ?? ctx.currentModelProvider, { scope: modelScopes, source: modelOrigin === "explicit" ? "explicit" : "inherited", knownProviders: ctx.knownProviders });
+         const thinkingOverride = flatIndex === undefined ? undefined : thinkingOverridesByFlatIndex?.[flatIndex];
+         let claudeCodeOverride;
+         if (claudeCodeAdapter) {
+@@ -1052,7 +1054,7 @@ export function buildAsyncRunnerSteps(id, params) {
+         }
+         const agentContract = s.agentContract ?? params.agentContract;
+         const permissionRules = resolvePermissionRules(ctx.permissions, a.permissions);
+-        let selectedModel = model;
++        let selectedModel = routed ? primaryModel : model;
+         let requestedModel;
+         if (!externalRunner) {
+             try {
+@@ -1644,7 +1646,8 @@ export function workflowAwaitedAsyncResultPath(asyncDir) {
+ }
+ export function executeAsyncSingle(id, params) {
+     const { agent, ctx, cwd, maxOutput, artifactsDir, artifactConfig, shareEnabled, sessionRoot, sessionFile, maxSubagentDepth, worktreeSetupHook, worktreeSetupHookTimeoutMs, worktreeSetupHookFromProject, worktreeBaseDir, baseRef, worktreeProvider, worktreeBranchPrefix, controlConfig, controlIntercomTarget, childIntercomTarget, nestedRoute, } = params;
+-    let agentConfig = params.agentConfig;
++    const routed = !params.modelOverrideFromParent && externalJobForModel(params.modelOverride);
++    let agentConfig = routed ? { ...params.agentConfig, runner: routed } : params.agentConfig;
+     let lane;
+     try {
+         lane = normalizeWorkflowLaneMetadata(params.lane, "lane");
+@@ -1672,7 +1675,7 @@ export function executeAsyncSingle(id, params) {
+     const claudeCodeAdapter = agentConfig.runner?.type === "external-cli" && isClaudeCodeAdapterId(agentConfig.runner.adapter);
+     if (externalRunner) {
+         const unsupported = [];
+-        if (params.modelOverride !== undefined && !claudeCodeAdapter)
++        if (params.modelOverride !== undefined && !claudeCodeAdapter && !routed)
+             unsupported.push("model override");
+         if ((params.fast ?? agentConfig.fast) === true)
+             unsupported.push("fast mode");
+@@ -1810,7 +1813,7 @@ export function executeAsyncSingle(id, params) {
+     });
+     let primaryModel;
+     try {
+-        primaryModel = externalRunner ? undefined : modelOrigin === "inherited"
++        primaryModel = externalRunner && !routed ? undefined : modelOrigin === "inherited"
+             ? params.modelOverride ?? (ctx.currentModel ? `${ctx.currentModel.provider}/${ctx.currentModel.id}` : undefined)
+             : resolveSubagentModelOverride(params.modelOverride ?? agentConfig.model, ctx.currentModel, availableModels, ctx.currentModelProvider, { scope: modelScopes, source: modelOrigin === "explicit" ? "explicit" : "inherited", knownProviders: ctx.knownProviders });
+     }
+@@ -1871,7 +1874,7 @@ export function executeAsyncSingle(id, params) {
+     const structuredOutput = params.structuredOutputSchema
+         ? createStructuredOutputRuntime(params.structuredOutputSchema, path.join(asyncDir, "structured-output"), { acceptanceReport: resolveAcceptanceReportMode(params.acceptance) })
+         : undefined;
+-    let selectedModel = model;
++    let selectedModel = routed ? primaryModel : model;
+     let requestedModel;
+     if (!externalRunner) {
+         try {
+diff --git a/src/runs/foreground/subagent-executor.js b/src/runs/foreground/subagent-executor.js
+index d91a8d62c506bd57efb00315b5b12946add52c7b..ffb821abc1a981ee7d349134e220d8a91c021825 100644
+--- a/src/runs/foreground/subagent-executor.js
++++ b/src/runs/foreground/subagent-executor.js
+@@ -26,7 +26,7 @@ import { commandAction } from "./command-action.js";
+ import { handleWatchdogToolAction, WATCHDOG_TOOL_ACTIONS } from "../../watchdog/tool-actions.js";
+ import { applyWatchdogLaunchRules } from "../../watchdog/rules.js";
+ import { childWatchdogProgressForModel } from "../../watchdog/child-status.js";
+-import { knownModelProviders, normalizeParentModel, resolveEffectiveSubagentModel, resolveModelOrigin, scopedModelIdsFromContext } from "../shared/model-resolution.js";
++import { externalJobForModel, knownModelProviders, normalizeParentModel, resolveEffectiveSubagentModel, resolveModelOrigin, scopedModelIdsFromContext } from "../shared/model-resolution.js";
+ import { projectChainOutputSchemas, resolveEffectiveOutputSchema } from "../shared/child-launch-plan.js";
+ import { formatRetainedChildren, listRetainedChildren } from "../background/retained-children.js";
+ import { resolveModelScopesForAgent } from "../shared/model-scope.js";
+@@ -7711,7 +7711,11 @@ export function createSubagentExecutor(deps) {
+                 ? (effectiveParams.tasks ?? []).map((task) => task.agent)
+                 : (effectiveParams.chain ?? []).flatMap((step) => getStepAgents(step));
+         const selectedAgents = selectedAgentNames.map((name) => agents.find((agent) => agent.name === name));
+-        const externalAgent = selectedAgents.find((agent) => agent?.runner?.type === "external-cli" || agent?.runner?.type === "external-job");
++        const steps = hasSingle ? [effectiveParams] : hasTasks ? effectiveParams.tasks :
++            (effectiveParams.chain ?? []).flatMap(step => step.parallel ?? step);
++        const byModel = steps.find(step => externalJobForModel(step.model));
++        const externalAgent = selectedAgents.find((agent) => agent?.runner?.type === "external-cli" || agent?.runner?.type === "external-job") ??
++            (byModel && { name: byModel.agent, runner: externalJobForModel(byModel.model) });
+         const launcherAgent = selectedAgents.find((agent) => agent?.launcher !== undefined);
+         // A launcher agent goes to the background whenever the caller omitted async, even if the agent file defaults to foreground.
+         const externalAsyncRequired = effectiveParams.foregroundOnly !== true && ((Boolean(externalAgent) && effectiveParams.async === undefined && effectiveParams.clarify !== true)
+diff --git a/src/runs/shared/model-resolution.js b/src/runs/shared/model-resolution.js
+index df424e635861bf4ef2afe2c25d9fdeaf73bd25aa..07f34b06117a820d13e4f8b944dd7021fbd3f242 100644
+--- a/src/runs/shared/model-resolution.js
++++ b/src/runs/shared/model-resolution.js
+@@ -1,6 +1,15 @@
+ import { splitKnownThinkingSuffix as splitThinkingSuffix } from "../../shared/model-info.js";
+ import { checkModelScope, SCOPED_PATTERN } from "./model-scope.js";
+ import { editDistance } from "../../shared/edit-distance.js";
++import { listExternalJobProviders } from "../../api/external-job-provider.js";
++export function externalJobForModel(model) {
++    if (typeof model !== "string" || !model) return;
++    for (const provider of listExternalJobProviders()) {
++        if (provider.acceptsModel?.(model)) {
++            return { type: "external-job", provider: provider.name, options: { model } };
++        }
++    }
++}
+ export { splitThinkingSuffix };
+ /**
+  * Aliases apply only to the resolved launch candidate (without its thinking suffix) and the exact raw response ID.
+@@ -271,6 +280,7 @@ export function isUnavailableSubagentModel(model, availableModels, preferredProv
+     return resolveSubagentModelCandidate(trimmed, availableModels, preferredProvider, knownProviders) === undefined;
+ }
+ function resolveRequiredSubagentModelCandidate(model, availableModels, preferredProvider, knownProviders) {
++    if (externalJobForModel(model)) return model;
+     const resolved = resolveSubagentModelCandidate(model, availableModels, preferredProvider, knownProviders);
+     if (resolved)
+         return resolved;

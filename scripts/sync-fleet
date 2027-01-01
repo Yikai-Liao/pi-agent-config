@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 export TMPDIR="$HOME/code/.tmp"
-repo=Yikai-Liao/pi-agent-config
+repo=Yikai-Liao/pi-kit
 fleet=(tkbook g3090-01 g3090-02 nas-01 forum-01 forum-02 g2080-01 us-agent mechanic)
 tag=${1:-}
 if [[ ! $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -29,7 +29,9 @@ cd "$(dirname "$0")/.."
 commit=$(gh api "repos/$repo/commits/$tag" --jq .sha)
 if ! git cat-file -e "$commit^{commit}" 2>/dev/null; then git fetch origin "refs/tags/$tag"; fi
 mkdir -p "$work/release/bin" "$work/release/plugins"
-git archive "$commit" package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc agents extensions skills |
+paths=(package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc agents extensions skills)
+if git cat-file -e "$commit:patches" 2>/dev/null; then paths+=(patches); fi
+git archive "$commit" "${paths[@]}" |
   tar -xf - -C "$work/release/plugins"
 git archive "$commit" scripts/fleet/pi-probe.mjs scripts/pi-launch | tar -xf - -C "$work"
 # Installation fixes apply to existing tags without changing their payload.

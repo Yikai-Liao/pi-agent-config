@@ -42,6 +42,7 @@ function verify(cmd, opts, label) {
     "websearch",
     ...(disabled ? [] : ["codex-usage"]),
     "audio",
+    "codemode-view",
   ].filter((k) => names.filter((n) => n === k).length !== 1);
   if (
     names.includes("goal") ||

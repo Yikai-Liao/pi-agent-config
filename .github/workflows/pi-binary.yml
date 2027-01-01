@@ -70,11 +70,21 @@ jobs:
             @earendil-works/pi-coding-agent@1.12.0 pnpm@11.4.0
           echo "PI_NPM_CLI=$TMPDIR/upstream/bin/pi" >> "$GITHUB_ENV"
           "$TMPDIR/upstream/bin/pnpm" install --frozen-lockfile --store-dir "$TMPDIR/store"
-          node --test tests/*.test.mts
+          bun run check
+          # The standalone binary must work without the SDK and test tools.
+          "$TMPDIR/upstream/bin/pnpm" install --prod --offline --frozen-lockfile --store-dir "$TMPDIR/store"
+          test ! -e node_modules/@earendil-works/pi-coding-agent
       - name: Compile and verify offline
         env:
           PI_BINARY_PRIVILEGED_SETUP: '1'
-        run: scripts/build-pi-binary.sh aot
+          PI_STARTUP_SAMPLES: '5'
+        run: |
+          scripts/build-pi-binary.sh aot
+          binaries=("$PI_BINARY_OUTPUT"/pi-*-aot-*/pi)
+          test "${#binaries[@]}" = 1
+          export PI_BIN="${binaries[0]}"
+          bun scripts/check-vps-routing.ts --single
+          bun scripts/check-vps-routing.ts
       - name: Package only the verified runtime and upstream assets
         run: |
           mkdir "$RUNNER_TEMP/release"

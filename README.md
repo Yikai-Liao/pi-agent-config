@@ -1,11 +1,23 @@
-# Pi Agent Config
+# pi-kit
 
-Personal Pi package for sharing Pi extensions and skills across machines.
+A Pi client distribution: extensions, [session compaction](extensions/compaction/README.md),
+and a reproducible Linux release built from upstream Pi. Other clients do not need
+Pi to use shared services. See [client boundaries](docs/clients.md) for the proposed
+cross-client memory contract.
 
 ## Install
 
+For this checkout, run `pnpm install --frozen-lockfile` and use
+`pi -e "$PWD"` in a clean profile. Do not load this package alongside another
+copy of the distribution or the standalone `pi-self-compact` extension.
+The existing `pi-self-compact` settings key and saved sessions still work.
+
+For a Git installation use the new URL below, replacing any prior `pi-agent-config`
+entry rather than loading both. Configure Pi's `npmCommand` as `["pnpm"]`
+to apply the pinned subagent routing patch. npm alone ignores pnpm patches.
+
 ```sh
-pi install git:github.com/Yikai-Liao/pi-agent-config
+pi install git:github.com/Yikai-Liao/pi-kit
 ```
 
 Update Pi and the installed plugins with `pi update --all`.
@@ -21,7 +33,16 @@ after downloading, then extract `pi-linux-x64.tar.gz` and keep the entire
 `pi-linux-x64/` directory together. The executable loads user-installed extensions
 from disk. Accounts, settings, sessions and extension caches are not part of the archive.
 The offline fixture covers command discovery, compact, memory, steer, Code Mode, worker
-assets and terminal startup, not a paid model request.
+assets and terminal startup, not a paid model request. CI removes development dependencies
+before exercising the binary, just as the managed installation uses production plugins.
+
+The upstream CLI and its workers use machine-code AOT (`bun compile`). Extensions
+remain loadable from disk. The `bundle` fallback (`bun build --compile`) is not AOT.
+The release job compares the npm CLI and the binary both without plugins and with
+the locked production profile. Its job summary reports the first offline RPC run and
+the median of five further processes including exit. Set `PI_STARTUP_SAMPLES=1..20`
+to change the repeat count locally. These timings include sandbox overhead and are
+not a measure of model latency or an isolated comparison of compiler flags.
 
 ## Sync managed Linux hosts
 
@@ -30,8 +51,8 @@ the GitHub release is published. The default is the whole
 fleet, beginning with the local canary. To catch up an offline node, name it explicitly:
 
 ```bash
-scripts/sync-fleet v0.3.2
-scripts/sync-fleet v0.3.2 mechanic
+scripts/sync-fleet v0.4.0
+scripts/sync-fleet v0.4.0 mechanic
 ```
 
 The script resolves the published tag, verifies the runtime archive, and installs
@@ -69,12 +90,20 @@ to bypass the wrapper.
 ## Dependency update checks
 
 The `Pi package CI / verify` job runs on pull requests and pushes to `main`.
-It installs the lockfile, checks every declared extension and skill path, then
-starts Pi with this package in an isolated agent directory to verify that
-all bundled extensions load without error and register their commands (`/subagents`, `/memory`, `/effort`, `/websearch`, `/zentui`, `/audio`).
+After a frozen install, `bun run check` runs three checks in parallel: native
+TypeScript 7 checks compaction, Code Mode, Fleet and the package probe; Node runs the extension
+compatibility suite alongside Bun's compaction tests; and a Bun script checks
+declared resource paths and starts the pinned npm Pi in an isolated home to verify that
+all bundled extensions load without error and register their commands (`/subagents`, `/memory`, `/effort`, `/websearch`, `/zentui`, `/audio`, `/codemode-view`).
 Dependabot auto-merge runs only after this job passes.
-Run the same smoke check locally with `python3 scripts/check-pi-package.py`
-after `pnpm install --frozen-lockfile`.
+Run the same checks locally with Bun 1.5.0, Node 24, pnpm 11.4.0 and a disk-backed scratch directory:
+
+```sh
+export TMPDIR="$HOME/code/.tmp"
+mkdir -p "$TMPDIR"
+pnpm install --frozen-lockfile
+bun run check
+```
 
 ## What is tracked
 
@@ -83,7 +112,6 @@ after `pnpm install --frozen-lockfile`.
 - `skills/`
 - Pi package metadata
 - npm dependencies for these Pi packages:
-  - `pi-self-compact`
   - `pi-web-access`
   - `@juicesharp/rpiv-ask-user-question`
   - `pi-subagents`
@@ -97,9 +125,18 @@ npmmirror mirror. This is important for `pi-zentui`: the public registry
 provides the `0.24.0` tarball, while the mirror returned
 `ERR_PNPM_FETCH_404` for it.
 
+## Code Mode and Fleet
+
+Run `TMPDIR="$HOME/code/.tmp" bun ~/code/pi-kit/scripts/pi-vps.ts` from a project to try the two extensions from source. This starts a private, temporary local Hub unless `PI_VPS_URL` is set. See [Fleet usage](examples/vps/USAGE.md) for setup, recipes and optional native background jobs. No installed service or Pi profile is changed.
+
+- `extensions/codemode-view.ts` formats completed JS calls to the terminal width and uses Pi's native highlighter. `/codemode-view raw` shows the original; `pretty` restores formatting. Execution, history, streaming calls, errors and scripts over 16 KiB are untouched.
+- `extensions/vps/index.ts` registers deferred `tools.vps` and `tools.ops` from a trusted Hub's catalog when `PI_VPS_URL` is set. `PI_VPS_TOKEN` is the optional access token. This preserves native Code Mode and local tools. Direct literal calls get a best-effort typo and argument check before the script runs; dynamic inputs are checked at dispatch by the Hub. This is not a transaction or a sandbox for remote commands.
+- `TMPDIR="$HOME/code/.tmp" bun scripts/check-vps.ts` exercises one script on an isolated Hub MCP worker and Pi's native runtime, including a saved Bun recipe. Requires the sibling `../agent-fleet` checkout and a Pi CLI (`PI_BIN` overrides `pi`). Model responses are fixtures.
+- The release job runs `bun scripts/check-vps-routing.ts` with and without `--single` on the new AOT binary. It validates mixed local/remote and remote-only launches through a loopback model and job service, not a paid account.
+
 ## Optional local extensions
 
-`extensions/steer-continuity.ts` ships with the package as of v0.2.0. Remove any separately loaded copy before upgrading. It identifies delivered interactive/RPC steers, adds a conditional note only in model context, and records delivery and settlement metadata. It never issues a follow-up, claims the task is done, or reopens a stopped run. A text fingerprint is stored in the session, not a second copy of the prompt. Ordinary prompts, queued follow-ups and extension inputs are not marked. Test with `node --test tests/*.test.mts` on Node 24.
+`extensions/steer-continuity.ts` ships with the package as of v0.2.0. Remove any separately loaded copy before upgrading. It identifies delivered interactive/RPC steers, adds a conditional note only in model context, and records delivery and settlement metadata. It never issues a follow-up, claims the task is done, or reopens a stopped run. A text fingerprint is stored in the session, not a second copy of the prompt. Ordinary prompts, queued follow-ups and extension inputs are not marked. Run the Node compatibility suite with `bun run test:node`.
 
 The compact memory prompt must load **after** `pi-project-memory`. It expects a shared `agy-memory` CLI for locked writes. Avoid also loading the upstream copies of extensions replaced by a local profile.
 

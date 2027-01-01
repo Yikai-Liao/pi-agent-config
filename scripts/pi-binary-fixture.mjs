@@ -38,29 +38,34 @@ export default function fixture(pi) {
     }
     if (n === 2 && input.split('[Pi: mid-task steer.').length === 2) console.error('probe:steer');
     if (n === 2 && input.includes('CODEMODE-42')) console.error('probe:quickjs');
-    const item = n === 1 ? {
-      type: 'custom_tool_call', id: 'ctc_test', call_id: 'call_test', name: 'codemode',
-      input: 'return "CODEMODE-" + (6 * 7)', status: 'completed',
-    } : {
-      type: 'message', id: `msg_${n}`, role: 'assistant', status: 'completed',
-      content: [{ type: 'output_text', text: 'ok', annotations: [] }],
-    };
-    const response = { id: `resp_${n}`, status: 'completed', output: [item],
-      usage: { input_tokens: 100, output_tokens: 2, total_tokens: 102 } };
-    const slot = { output_index: 0, item_id: item.id, content_index: 0 };
-    const events = [
-      { type: 'response.created', response: { ...response, status: 'in_progress', output: [] } },
-      { type: 'response.output_item.added', output_index: 0,
-        item: { ...item, status: 'in_progress', ...(n === 1 ? { input: '' } : { content: [] }) } },
-      ...(n === 1 ? [{ type: 'response.custom_tool_call_input.delta', ...slot, delta: item.input }] : [
-        { type: 'response.content_part.added', ...slot, part: { ...item.content[0], text: '' } },
-        { type: 'response.output_text.delta', ...slot, delta: 'ok' },
-      ]),
-      { type: 'response.output_item.done', output_index: 0, item },
-      { type: 'response.completed', response },
-    ];
-    if (n === 1) await new Promise(resolve => setTimeout(resolve, 250)); // allow an in-flight steer
-    return new Response(events.map(e => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''),
-      { headers: { 'content-type': 'text/event-stream' } });
+    return fakeResponse(n, 'return "CODEMODE-" + (6 * 7)');
   };
+}
+
+// Also used by the optional cross-repository Code Mode check.
+export async function fakeResponse(n, code) {
+  const item = n === 1 ? {
+    type: 'custom_tool_call', id: 'ctc_test', call_id: 'call_test', name: 'codemode',
+    input: code, status: 'completed',
+  } : {
+    type: 'message', id: `msg_${n}`, role: 'assistant', status: 'completed',
+    content: [{ type: 'output_text', text: 'ok', annotations: [] }],
+  };
+  const response = { id: `resp_${n}`, status: 'completed', output: [item],
+    usage: { input_tokens: 100, output_tokens: 2, total_tokens: 102 } };
+  const slot = { output_index: 0, item_id: item.id, content_index: 0 };
+  const events = [
+    { type: 'response.created', response: { ...response, status: 'in_progress', output: [] } },
+    { type: 'response.output_item.added', output_index: 0,
+      item: { ...item, status: 'in_progress', ...(n === 1 ? { input: '' } : { content: [] }) } },
+    ...(n === 1 ? [{ type: 'response.custom_tool_call_input.delta', ...slot, delta: item.input }] : [
+      { type: 'response.content_part.added', ...slot, part: { ...item.content[0], text: '' } },
+      { type: 'response.output_text.delta', ...slot, delta: 'ok' },
+    ]),
+    { type: 'response.output_item.done', output_index: 0, item },
+    { type: 'response.completed', response },
+  ];
+  if (n === 1) await new Promise(resolve => setTimeout(resolve, 250)); // allow an in-flight steer
+  return new Response(events.map(e => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(''),
+    { headers: { 'content-type': 'text/event-stream' } });
 }
