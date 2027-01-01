@@ -3,6 +3,9 @@
 set -euo pipefail
 export TMPDIR="$HOME/code/.tmp"
 mkdir -p "$TMPDIR"
+if [[ -z ${PI_VPS_URL+x} && -f "$HOME/.config/vps-fleet/pi-local" && -z ${PI_VPS_TOKEN:-} ]]; then
+  export PI_VPS_URL=http://127.0.0.1:8790
+fi
 launcher=$(readlink -f -- "$0")
 release=${launcher%/bin/pi}
 if [[ -x $release/bin/ffmpeg ]]; then export PATH="$release/bin:$PATH"; fi

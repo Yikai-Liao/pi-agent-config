@@ -13,3 +13,5 @@ allowBuilds:
   tree-sitter-bash: true
 minimumReleaseAgeExclude:
   - pi-project-memory@0.2.2
+patchedDependencies:
+  pi-subagents@0.91.0: patches/pi-subagents@0.91.0.patch
