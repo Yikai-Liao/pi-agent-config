@@ -25,7 +25,8 @@ assets and terminal startup, not a paid model request.
 
 ## Sync managed Linux hosts
 
-Run on tkbook **after** the GitHub release is published. The default is the whole
+Use the sync script and its host installer from current main on tkbook **after**
+the GitHub release is published. The default is the whole
 fleet, beginning with the local canary. To catch up an offline node, name it explicitly:
 
 ```bash

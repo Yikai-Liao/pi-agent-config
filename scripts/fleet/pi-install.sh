@@ -68,7 +68,13 @@ trial="$base/extensions/skill-mentions.ts"
 if [[ -e $trial ]]; then cmp "$trial" plugins/extensions/skill-mentions.ts; fi
 paths=("$HOME/.local/bin/pi")
 for p in "$HOME"/.local/share/fnm/node-versions/*/installation/bin/pi "$HOME/.local/share/pnpm/bin/pi" /data/cache/pnpm/bin/pi; do
-  if [[ -L $p && $(readlink "$p") == "$entry" ]]; then paths+=("$p"); fi
+  [[ -L $p && $(readlink "$p") == "$entry" ]] || continue
+  # pnpm/bin can alias ~/.local/bin. Compare directories, not the symlinks'
+  # final targets, since separate launchers intentionally share a target.
+  for existing in "${paths[@]}"; do
+    if [[ ${p%/*} -ef ${existing%/*} ]]; then continue 2; fi
+  done
+  paths+=("$p")
 done
 printf '%s\n' "${paths[@]}" >"$b/entries"
 for i in "${!paths[@]}"; do cp -a "${paths[$i]}" "$b/entry-$i"; done

@@ -31,7 +31,9 @@ if ! git cat-file -e "$commit^{commit}" 2>/dev/null; then git fetch origin "refs
 mkdir -p "$work/release/bin" "$work/release/plugins"
 git archive "$commit" package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc agents extensions skills |
   tar -xf - -C "$work/release/plugins"
-git archive "$commit" scripts/fleet scripts/pi-launch | tar -xf - -C "$work"
+git archive "$commit" scripts/fleet/pi-probe.mjs scripts/pi-launch | tar -xf - -C "$work"
+# Installation fixes apply to existing tags without changing their payload.
+cp scripts/fleet/pi-install.sh "$work/scripts/fleet/"
 cd "$work"
 install -m700 scripts/pi-launch release/bin/pi
 cp scripts/fleet/pi-probe.mjs release/
