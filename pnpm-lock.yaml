@@ -18,11 +18,11 @@ importers:
         specifier: 0.1.2
         version: 0.1.2
       pi-project-memory:
-        specifier: github:Yikai-Liao/pi-project-memory#v0.2.5
-        version: https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/a6d3d6c4e37dbe581be2b996ce3dc94dc809d4ed
+        specifier: github:Yikai-Liao/pi-project-memory#v0.2.6
+        version: https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/388446f4b6e8d2655266c6158b7678428ccf7a45
       pi-self-compact:
-        specifier: github:Yikai-Liao/pi-self-compact#v0.3.0
-        version: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/3a4c3a77e0d9570fa1314f9fa0cdef29f4a43aa7
+        specifier: github:Yikai-Liao/pi-self-compact#v0.4.0
+        version: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/a02e0b6d9043852c2713b7c3bd0a728ec90d0f06
       pi-subagents:
         specifier: 0.91.0
         version: 0.91.0
@@ -724,9 +724,9 @@ packages:
     peerDependencies:
       '@earendil-works/pi-coding-agent': '>=0.84.1 <1.0.0'
 
-  pi-project-memory@https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/a6d3d6c4e37dbe581be2b996ce3dc94dc809d4ed:
-    resolution: {gitHosted: true, integrity: sha512-hfNAXFH09qmirYIZwS6umgEJYipgz/a6pRrdNTZwQO+ExsbHaIXtPk/hBaALtzyQTdkgubNY5NqAnDXxOYRtcA==, tarball: https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/a6d3d6c4e37dbe581be2b996ce3dc94dc809d4ed}
-    version: 0.2.5
+  pi-project-memory@https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/388446f4b6e8d2655266c6158b7678428ccf7a45:
+    resolution: {gitHosted: true, integrity: sha512-s/C9ohMg1A4GF/GbmPWnkTFZHliztDHej/s7Gzp6BClou2K/g1GWMKZQijqU9h9dqByDhp9avFdQS4IQRCAeHQ==, tarball: https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/388446f4b6e8d2655266c6158b7678428ccf7a45}
+    version: 0.2.6
     engines: {node: '>=22.19.0'}
     os: [darwin, linux, win32, android]
     peerDependencies:
@@ -736,9 +736,9 @@ packages:
       '@earendil-works/pi-tui': '*'
       typebox: '*'
 
-  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/3a4c3a77e0d9570fa1314f9fa0cdef29f4a43aa7:
-    resolution: {gitHosted: true, integrity: sha512-DAE1kOJcf+uo3BCx15xjAy6tsUjGEd8oRzmK9ecsMlxXVewOcc171SU2ErO0DlwqHx8Ae0whTulGDHLdUAZ6hA==, tarball: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/3a4c3a77e0d9570fa1314f9fa0cdef29f4a43aa7}
-    version: 0.3.0
+  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/a02e0b6d9043852c2713b7c3bd0a728ec90d0f06:
+    resolution: {gitHosted: true, integrity: sha512-nMkl5SfXcPVWZXox+qO0Ru4vNFy95mlt2PdSImWcrRk7k46edGyZ6oLXVYbrN5XEH6LnYPYdnhCRFN8HbAJMpQ==, tarball: https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/a02e0b6d9043852c2713b7c3bd0a728ec90d0f06}
+    version: 0.4.0
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@earendil-works/pi-agent-core': '*'
@@ -1886,14 +1886,14 @@ snapshots:
 
   pi-draft-history@0.1.2: {}
 
-  pi-project-memory@https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/a6d3d6c4e37dbe581be2b996ce3dc94dc809d4ed:
+  pi-project-memory@https://codeload.github.com/Yikai-Liao/pi-project-memory/tar.gz/388446f4b6e8d2655266c6158b7678428ccf7a45:
     dependencies:
       fast-glob: 3.3.3
       tree-sitter: 0.25.1
       tree-sitter-bash: 0.25.1(tree-sitter@0.25.1)
       yaml: 2.9.1
 
-  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/3a4c3a77e0d9570fa1314f9fa0cdef29f4a43aa7: {}
+  pi-self-compact@https://codeload.github.com/Yikai-Liao/pi-self-compact/tar.gz/a02e0b6d9043852c2713b7c3bd0a728ec90d0f06: {}
 
   pi-subagents@0.91.0:
     dependencies:

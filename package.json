@@ -1,6 +1,6 @@
 {
   "name": "pi-agent-config",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "packageManager": "pnpm@11.4.0",
   "keywords": [
@@ -10,8 +10,8 @@
     "@juicesharp/rpiv-ask-user-question": "2.16.0",
     "@machine-made/pi-effort": "0.1.2",
     "pi-draft-history": "0.1.2",
-    "pi-project-memory": "github:Yikai-Liao/pi-project-memory#v0.2.5",
-    "pi-self-compact": "github:Yikai-Liao/pi-self-compact#v0.3.0",
+    "pi-project-memory": "github:Yikai-Liao/pi-project-memory#v0.2.6",
+    "pi-self-compact": "github:Yikai-Liao/pi-self-compact#v0.4.0",
     "pi-subagents": "0.91.0",
     "pi-web-access": "0.49.0",
     "pi-zentui": "0.36.0"
@@ -41,7 +41,9 @@
       "node_modules/pi-project-memory/index.ts",
       "node_modules/pi-self-compact/src/index.ts",
       "./extensions/openai-session-affinity.ts",
+      "./extensions/codex-usage.ts",
       "./extensions/compact-memory-prompt.ts",
+      "./extensions/steer-continuity.ts",
       "node_modules/pi-zentui/extensions"
     ],
     "skills": [

@@ -1,0 +1,33 @@
+#!/bin/sh
+# Use the installed CLI and its actual extension paths. Nothing is copied or pinned.
+set -eu
+root=${PI_FAST_ROOT:-"$HOME/code/.tmp/pi-fast"}
+case $root in
+  /tmp|/tmp/*|/dev/shm|/dev/shm/*) echo 'Choose a disk-backed PI_FAST_ROOT' >&2; exit 2 ;;
+  /*) ;;
+  *) echo 'PI_FAST_ROOT must be absolute' >&2; exit 2 ;;
+esac
+export TMPDIR="$root/tmp" NODE_COMPILE_CACHE="$root/node" JITI_FS_CACHE="$root/tmp/jiti"
+(umask 077; mkdir -p "$TMPDIR" "$NODE_COMPILE_CACHE" "$JITI_FS_CACHE")
+if [ "${1-}" != --prewarm ]; then exec pi "$@"; fi
+if [ "$#" -ne 1 ]; then echo 'Usage: pi-fast --prewarm' >&2; exit 2; fi
+
+# Only exercise startup and command discovery, never a prompt or project extension.
+probe=$(mktemp -d "$TMPDIR/probe.XXXXXXXX")
+trap 'rm -rf "$probe"' EXIT
+cd "$probe"
+printf '%s\n' '{"id":"warm","type":"get_commands"}' '{"id":"state","type":"get_state"}' |
+  PI_OFFLINE=1 pi --offline --no-session --mode rpc >responses 2>diagnostics || {
+    echo 'Pi failed to start; run pi --offline for diagnostics.' >&2; exit 1;
+  }
+node --input-type=module <<'JS'
+import { readFileSync } from 'node:fs';
+const replies = readFileSync('responses', 'utf8').trim().split('\n').map(line => JSON.parse(line));
+const reply = id => replies.find(r => r.type === 'response' && r.id === id && r.success)?.data;
+const commands = reply('warm')?.commands, state = reply('state');
+if (!Array.isArray(commands) || !state || /Failed to load|ERR_MODULE_NOT_FOUND/.test(readFileSync('diagnostics', 'utf8'))) {
+  console.error('Pi warm-up failed: check offline startup and extension loading.');
+  process.exit(1);
+}
+console.log(`Pi ready: ${commands.length} commands, ${state.model?.provider}/${state.model?.id}, ${state.thinkingLevel}`);
+JS
