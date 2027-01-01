@@ -48,7 +48,7 @@ to bypass the wrapper.
 The `Pi package CI / verify` job runs on pull requests and pushes to `main`.
 It installs the lockfile, checks every declared extension and skill path, then
 starts Pi with this package in an isolated agent directory to verify that
-all bundled extensions load without error and register their commands (`/subagents`, `/memory`, `/effort`, `/websearch`, `/zentui`).
+all bundled extensions load without error and register their commands (`/subagents`, `/memory`, `/effort`, `/websearch`, `/zentui`, `/audio`).
 Dependabot auto-merge runs only after this job passes.
 Run the same smoke check locally with `python3 scripts/check-pi-package.py`
 after `pnpm install --frozen-lockfile`.
@@ -79,6 +79,23 @@ provides the `0.24.0` tarball, while the mirror returned
 `extensions/steer-continuity.ts` ships with the package as of v0.2.0. Remove any separately loaded copy before upgrading. It identifies delivered interactive/RPC steers, adds a conditional note only in model context, and records delivery and settlement metadata. It never issues a follow-up, claims the task is done, or reopens a stopped run. A text fingerprint is stored in the session, not a second copy of the prompt. Ordinary prompts, queued follow-ups and extension inputs are not marked. Test with `node --test tests/*.test.mts` on Node 24.
 
 The compact memory prompt must load **after** `pi-project-memory`. It expects a shared `agy-memory` CLI for locked writes. Avoid also loading the upstream copies of extensions replaced by a local profile.
+
+### Native audio (v0.3.0)
+
+The package registers `/audio`. Remove any standalone copy of `native-audio.ts` before upgrading, then run `/reload`. Requires FFmpeg with libopus (music) and libmp3lame (speech). Use trusted, standalone local media only.
+
+```text
+/audio --start 12 --duration 8 "mix demo.flac"
+/audio --speech interview.wav
+/audio --codex --duration 15 "mix demo.flac" Describe the chords and melody.
+/audio --send --start 12 --duration 8 "mix demo.flac" Identify the bass line.
+```
+
+Without `--codex` or `--send`, the command writes a private preview to `~/code/.tmp/pi-audio-*/clip.opus` (speech: `clip.mp3`) and prints its path. Delete it when finished. Music uses Ogg Opus at 48 kHz with 192 kbps constrained VBR, preserving stereo. Speech uses 48 kbps mono MP3 at 24 kHz. Only the first audio track is used, at most 60 seconds per command. Analyze the original for precise timing or timbre; both codecs are lossy.
+
+`--codex` sends the clip and question to `openai-codex/gpt-6.3-astra` using Pi’s Codex login, without the conversation or tools. It returns text and token counts to your session without changing its model. Live tests confirmed native audio on this route; `gpt-6.2-sol` rejected audio. In MP3 tests, a 60-second music clip added about 1,240 input tokens at both 48 and 192 kbps. The displayed input count also includes the prompts.
+
+`--send` uses the current official GPT-6.3 Astra route and conversation. OpenAI subscription sharing rejected `input_audio` (HTTP 400), so the command blocks that route locally. The API key path is unverified. Tool steps and retries can resend audio during the run. Later turns retain text, not audio. Extensions that log request payloads may see encoded audio.
 
 ## What stays local
 

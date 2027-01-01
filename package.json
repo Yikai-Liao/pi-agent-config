@@ -1,6 +1,6 @@
 {
   "name": "pi-agent-config",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "packageManager": "pnpm@11.4.0",
   "keywords": [
@@ -42,6 +42,7 @@
       "node_modules/pi-self-compact/src/index.ts",
       "./extensions/openai-session-affinity.ts",
       "./extensions/codex-usage.ts",
+      "./extensions/native-audio.ts",
       "./extensions/compact-memory-prompt.ts",
       "./extensions/steer-continuity.ts",
       "node_modules/pi-zentui/extensions"
