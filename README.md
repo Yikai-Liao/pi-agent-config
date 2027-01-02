@@ -51,8 +51,8 @@ the GitHub release is published. The default is the whole
 fleet, beginning with the local canary. To catch up an offline node, name it explicitly:
 
 ```bash
-scripts/sync-fleet v0.4.1
-scripts/sync-fleet v0.4.1 mechanic
+scripts/sync-fleet v0.4.2
+scripts/sync-fleet v0.4.2 mechanic
 ```
 
 The script resolves the published tag, verifies the runtime archive, and installs

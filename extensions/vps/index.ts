@@ -68,9 +68,13 @@ export default function vps(pi: ExtensionAPI) {
 	registerVpsAgents(pi, call, url);
 	let catalog: Entry[] = [];
 	let ready: Promise<void> | undefined;
+	// Short-lived commands can shut down before catalog discovery completes.
+	const discovery = new AbortController();
+	pi.on("session_shutdown", () => discovery.abort());
 	pi.on("session_start", (_event, ctx) => {
 		if (ready) return;
-		ready = call("catalog", {}).then(result => {
+		ready = call("catalog", {}, discovery.signal).then(result => {
+			if (discovery.signal.aborted) return;
 			catalog = catalogOf(result);
 			for (const tool of catalog) {
 				const { name, namespace, description, parameters, outputSchema } = tool;
@@ -94,7 +98,9 @@ export default function vps(pi: ExtensionAPI) {
 		for (const [name, description] of Object.entries(groups)) {
 			pi.registerPendingNamespace({ name, description }, ready);
 		}
-		void ready.catch(error => ctx.ui.notify(`VPS unavailable: ${error.message}; /reload to reconnect`, "warning"));
+		void ready.catch(error => {
+			if (!discovery.signal.aborted) ctx.ui.notify(`VPS unavailable: ${error.message}; /reload to reconnect`, "warning");
+		});
 	});
 	pi.on("tool_call", async event => {
 		if (event.toolName !== "codemode" || typeof event.input.code !== "string") return;

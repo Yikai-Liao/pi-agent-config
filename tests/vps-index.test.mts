@@ -39,6 +39,34 @@ test("no automatic replay of lost or redirected commands", async t => {
 	}
 });
 
+test("late catalog replies cannot register tools or notify a disposed session", async t => {
+	env(t, "https://hub.invalid");
+	const pending = Promise.withResolvers<Response>();
+	let signal: AbortSignal | null | undefined;
+	t.mock.method(globalThis, "fetch", async (_url: URL, options: RequestInit) => {
+		signal = options.signal;
+		return pending.promise; // Deliver a reply even after cancellation.
+	});
+	const shutdown: Function[] = [];
+	let start!: Function, ready!: Promise<void>;
+	let touched = false;
+	vps({
+		on(name: string, hook: Function) {
+			if (name === "session_start") start = hook;
+			if (name === "session_shutdown") shutdown.push(hook);
+		},
+		registerPendingNamespace(_: unknown, promise: Promise<void>) { ready = promise; },
+		registerTool() { touched = true; },
+	} as any);
+	start({}, { get ui() { touched = true; throw new Error("stale"); } });
+	for (const stop of shutdown) stop();
+	assert.equal(signal?.aborted, true);
+	pending.resolve(Response.json({ version: 1, tools: [{ namespace: "vps", name: "hosts", description: "List",
+		parameters: { type: "object" }, outputSchema: { type: "object" } }] }));
+	await ready;
+	assert.equal(touched, false);
+});
+
 test("first Code Mode call waits for discovery; only the raw structured result reaches JS", async t => {
 	env(t, "https://hub.invalid");
 	const hooks: Record<string, Function> = {};
@@ -48,6 +76,7 @@ test("first Code Mode call waits for discovery; only the raw structured result r
 		registerPendingNamespace({ name }: { name: string }) { namespaces.push(name); },
 		registerTool(tool: any) { tools.push(tool); },
 	};
+	t.after(() => { hooks.session_shutdown(); });
 	const ready = Promise.withResolvers<Response>();
 	const calls: unknown[] = [];
 	t.mock.method(globalThis, "fetch", async (_url: URL, options: RequestInit) => {
