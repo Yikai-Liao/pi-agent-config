@@ -2,7 +2,7 @@
   "name": "pi-kit",
   "description": "Pi client distribution: extensions, compaction and managed Linux releases",
   "type": "module",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "packageManager": "pnpm@11.4.0",
   "keywords": [

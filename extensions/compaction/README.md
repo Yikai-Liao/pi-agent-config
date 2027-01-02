@@ -4,6 +4,12 @@ Pi Kit loads this extension directly. Its source and regression tests come from
 [pi-self-compact v0.4.0](https://github.com/Yikai-Liao/pi-self-compact/tree/a02e0b6d9043852c2713b7c3bd0a728ec90d0f06)
 ([MIT](LICENSE)). Development and release checks use Pi 1.12.0.
 
+**0.4.1:** V2 projects delivered steers, system updates and sticky session headers
+like the main request. Both summary paths preserve pi-subagents notice markers and
+omit view-only slash reports. New records carry `details.metrics.projectionVersion: 2`.
+This identifies the client projection, not a provider cache hit. Recheck the
+notice types and markup against `context_with_system` on pi-subagents upgrades.
+
 **0.4.0 change:** New compactions no longer classify skills or add a skill ledger by default. Existing records still replay, including their stored ledgers. No migration is needed. To restore classification, explicitly enable `skillLedger` below.
 
 - **OpenAI Remote V2** (`openai-responses`, `openai-codex-responses`): sends the full active window with `compaction_trigger` and saves encrypted state. Only the matching provider, API and model receive that state on replay. The verbatim suffix is bracketed with `<suffix_in_previous_context> ... </suffix_in_previous_context>` at request time, not written as extra session entries.

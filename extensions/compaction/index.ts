@@ -17,8 +17,12 @@ import { homedir } from "node:os";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
+import { applyStickySessionHeaders } from "../openai-session-affinity.ts";
+import { deliveredSteers, projectSteers } from "../steer-continuity.ts";
 import {
+  collapseSystemMessages,
   contentText,
+  normalizeContext,
   type Api,
   type AssistantMessage,
   type Message,
@@ -58,6 +62,7 @@ export interface ModelIdentity {
 }
 
 interface CompactionMetrics {
+  projectionVersion?: number;
   hook: "turn_end" | "session_before_compact";
   thresholdTokens: number;
   effectiveThresholdTokens: number;
@@ -502,22 +507,55 @@ export function formatSkillLedger(skills: readonly SkillLedgerItem[]): string {
   return ["<skill_ledger>", ...skills.map((s) => `- ${s.name}: ${s.status} -- ${s.note}`), "</skill_ledger>"].join("\n");
 }
 
+// Registry streams bypass pi-subagents 0.91's context_with_system hook.
+// Preserve provenance before convertToLlm turns all custom messages into users.
+const subagentNotices = new Set([
+  "subagent_supervisor_request", "subagent-supervisor-unanswered", "subagent-supervisor-blocked",
+  "subagent-notify", "subagent-completion-unanswered", "subagent-completion-unhandled",
+  "subagent-wait-subscription", "subagent-incremental-child-notify", "subagent-workflow-result-write-failed",
+  "subagent-auto-resume", "subagent_control_notice", "subagent_steering_notice",
+  "subagent_watchdog_warning", "subagent_watchdog_clarification", "subagent-compaction-resume",
+  "subagent-slash-result", "subagent-slash-text-result", "subagents-admin",
+]);
+
+function compactionMessages(messages: readonly AgentMessage[]): Message[] {
+  const visible: AgentMessage[] = [];
+  for (const message of messages) {
+    if (message.role !== "custom" || !subagentNotices.has(message.customType)) {
+      visible.push(message);
+      continue;
+    }
+    if (message.customType === "subagent-slash-text-result" && (message.details as { viewOnly?: boolean })?.viewOnly === true) {
+      continue;
+    }
+    const open = `<pi_subagents_notice type="${message.customType}" origin="automated message from the pi-subagents extension, not typed by the user">\n`;
+    const close = "\n</pi_subagents_notice>";
+    visible.push({
+      ...message,
+      content: typeof message.content === "string"
+        ? open + message.content + close
+        : [{ type: "text", text: open }, ...message.content, { type: "text", text: close }],
+    });
+  }
+  return convertToLlm(visible);
+}
+
 function projectSliceWithPreviousSuffixTags(
   slice: readonly ProjectedSessionEntry[],
   includeTags: boolean,
   prevPreIds: ReadonlySet<string>,
 ): Message[] {
   if (!includeTags || slice.length === 0) {
-    return convertToLlm(slice.flatMap((e) => e.messages));
+    return compactionMessages(slice.flatMap((e) => e.messages));
   }
-  const headMsgs = convertToLlm(slice[0].messages);
-  const keptMsgs = convertToLlm(
+  const headMsgs = compactionMessages(slice[0].messages);
+  const keptMsgs = compactionMessages(
     slice
       .slice(1)
       .filter((e) => prevPreIds.has(e.sourceEntry.id))
       .flatMap((e) => e.messages),
   );
-  const postMsgs = convertToLlm(
+  const postMsgs = compactionMessages(
     slice
       .slice(1)
       .filter((e) => !prevPreIds.has(e.sourceEntry.id))
@@ -656,9 +694,20 @@ async function tryOpenAiRemoteV2(
 ): Promise<CompactionOutcome | undefined> {
   if (!isOpenAiResponsesApi(model.api)) return undefined;
   let captured: { id?: string; encrypted_content: string } | undefined;
-  const res = await safeStream(ctx, model, plan.fullMessages, {
+  // Registry calls bypass the agent's context and header hooks. Pi folds system/tool
+  // updates into the head only when a context hook changes the visible conversation.
+  const sessionId = ctx.sessionManager.getSessionId();
+  const delivered = deliveredSteers(ctx.sessionManager.getBranch());
+  const projected = projectSteers(plan.fullMessages, delivered);
+  const changed = plan.previousV2?.hasTaggedSuffix || projected.some((m, i) => m !== plan.fullMessages[i]);
+  const messages = changed ? collapseSystemMessages(normalizeContext({ messages: projected })).messages : projected;
+  const res = await safeStream(ctx, model, messages, {
     reasoning: ctx.thinkingLevel && ctx.thinkingLevel !== "off" ? ctx.thinkingLevel : undefined,
-    sessionId: ctx.sessionManager.getSessionId(),
+    sessionId,
+    transformHeaders(headers) {
+      applyStickySessionHeaders(headers, sessionId, model);
+      return headers;
+    },
     signal,
     transport: "sse",
     onPayload: (raw) => {
@@ -731,6 +780,7 @@ async function runCompaction(
   if (!model || signal?.aborted) return undefined;
   const started = performance.now();
   const metrics = (): CompactionMetrics => ({
+    projectionVersion: 2,
     hook,
     thresholdTokens: budgets.thresholdTokens,
     effectiveThresholdTokens: effectiveThreshold(model, budgets),

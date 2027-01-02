@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { AgentMessage } from "@earendil-works/pi-agent-core";
+import type { ExtensionAPI, ExtensionContext, SessionEntry } from "@earendil-works/pi-coding-agent";
 
 const NOTE = "[Pi: mid-task steer. Apply this correction or answer the question, then continue any unfinished authorized work. Explicit pause, cancellation, answer-only, or changed scope takes precedence.]";
 const DELIVERY = "steer-continuity:delivered";
@@ -9,12 +10,36 @@ function deliveryKey(timestamp: number, text: string) {
 	return `${timestamp}:${createHash("sha256").update(text).digest("base64url")}`;
 }
 
+/** Reconstruct only deliveries on this branch, including those retained across compaction. */
+export function deliveredSteers(branch: readonly SessionEntry[]) {
+	const keys = new Set<string>();
+	for (const entry of branch) {
+		if (entry.type !== "custom" || entry.customType !== DELIVERY) continue;
+		const key = (entry.data as { key?: unknown } | undefined)?.key;
+		if (typeof key === "string") keys.add(key);
+	}
+	return keys;
+}
+
+/** Preserve object identity for unchanged messages: Pi uses it to retain mid-turn system updates. */
+export function projectSteers<T extends AgentMessage>(messages: T[], delivered: ReadonlySet<string>): T[] {
+	if (!delivered.size) return messages;
+	return messages.map(message => {
+		if (message.role !== "user") return message;
+		const content = typeof message.content === "string" ?
+			[{ type: "text" as const, text: message.content }] : message.content;
+		const text = content.map(block => block.type === "text" ? block.text : "").join("");
+		if (!delivered.has(deliveryKey(message.timestamp, text))) return message;
+		return { ...message, content: [{ type: "text" as const, text: NOTE }, ...content] };
+	});
+}
+
 // A steer and a follow-up become indistinguishable user messages once queued. Bind
 // the delivery mode to the message actually received, not to the next model turn.
 // Only annotate the projection: no rewriting user history or automatic retries.
 export default function steerContinuity(pi: ExtensionAPI) {
 	const queued: { text: string; source: string }[] = [];
-	const delivered = new Set<string>();
+	let delivered = new Set<string>();
 	let current: { timestamp: number; firstReply?: string } | undefined;
 
 	function resetRun() {
@@ -24,12 +49,7 @@ export default function steerContinuity(pi: ExtensionAPI) {
 
 	function restore(_event: unknown, ctx: ExtensionContext) {
 		resetRun();
-		delivered.clear();
-		for (const entry of ctx.sessionManager.getBranch()) {
-			if (entry.type !== "custom" || entry.customType !== DELIVERY) continue;
-			const key = (entry.data as { key?: unknown } | undefined)?.key;
-			if (typeof key === "string") delivered.add(key);
-		}
+		delivered = deliveredSteers(ctx.sessionManager.getBranch());
 	}
 	pi.on("session_start", restore);
 	pi.on("session_tree", restore);
@@ -58,14 +78,7 @@ export default function steerContinuity(pi: ExtensionAPI) {
 
 	pi.on("context", ({ messages }) => {
 		if (!delivered.size) return;
-		return { messages: messages.map(message => {
-			if (message.role !== "user") return message;
-			const content = typeof message.content === "string" ?
-				[{ type: "text" as const, text: message.content }] : message.content;
-			const text = content.map(block => block.type === "text" ? block.text : "").join("");
-			if (!delivered.has(deliveryKey(message.timestamp, text))) return message;
-			return { ...message, content: [{ type: "text" as const, text: NOTE }, ...content] };
-		}) };
+		return { messages: projectSteers(messages, delivered) };
 	});
 
 	pi.on("message_end", ({ message }) => {

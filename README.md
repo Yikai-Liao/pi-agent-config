@@ -51,8 +51,8 @@ the GitHub release is published. The default is the whole
 fleet, beginning with the local canary. To catch up an offline node, name it explicitly:
 
 ```bash
-scripts/sync-fleet v0.4.0
-scripts/sync-fleet v0.4.0 mechanic
+scripts/sync-fleet v0.4.1
+scripts/sync-fleet v0.4.1 mechanic
 ```
 
 The script resolves the published tag, verifies the runtime archive, and installs
@@ -124,6 +124,16 @@ The local pnpm registry must be the public npm registry rather than the
 npmmirror mirror. This is important for `pi-zentui`: the public registry
 provides the `0.24.0` tarball, while the mirror returned
 `ERR_PNPM_FETCH_404` for it.
+
+## Optional workflows
+
+- [Fleet batch](skills/fleet-batch/SKILL.md) includes a quota-aware fan-out
+  template and a read-only, on-demand quota probe. No agent is launched on install.
+- [Research sources](skills/research-social/SKILL.md) covers opt-in public research
+  with a separately installed Agent Reach. It does not install a browser or sign in.
+- Upgrading from local previews: remove matching user skill copies to avoid
+  duplicate names. Use the packaged compaction extension, not a profile override.
+  Machine-local instructions, provider accounts and watchdog settings stay local.
 
 ## Code Mode and Fleet
 

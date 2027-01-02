@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import steerContinuity from "../extensions/steer-continuity.ts";
 import {
   SessionManager,
   buildSessionProjection,
@@ -700,6 +701,57 @@ describe("createSelfCompactExtension (multi-cliff ON_DEMAND persistence, /reload
     expect(next).not.toContain("skill_ledger");
   });
 
+  it("keeps notice origin and hides UI-only reports in both full and fallback requests", () => {
+    const h = buildHarness(OPENAI_MODEL, { keepRecentTokens: 0 }, [], async () => {
+      throw new Error("offline projection only");
+    });
+    h.sm.appendCustomMessageEntry("subagent-notify", "done", true);
+    h.sm.appendCustomMessageEntry("subagent-slash-text-result", "hidden", true, { viewOnly: true });
+    h.sm.appendCustomMessageEntry("subagent_control_notice", [{ type: "text", text: "stop" }], true);
+    h.sm.appendCustomMessageEntry("other", "untouched", false);
+    const plan = buildCompactionPlan(h.sm.getBranch(), 0)!;
+    for (const msgs of [plan.fullMessages, plan.evictedPrefixMessages]) {
+      const users = msgs.filter((m) => m.role === "user");
+      expect(users).toHaveLength(3);
+      const texts = users.map((m) => typeof m.content === "string" ? m.content :
+        m.content.map((part) => part.type === "text" ? part.text : "").join(""));
+      expect(texts[0]).toBe('<pi_subagents_notice type="subagent-notify" origin="automated message from the pi-subagents extension, not typed by the user">\ndone\n</pi_subagents_notice>');
+      expect(texts[1]).toContain('type="subagent_control_notice"');
+      expect(texts[1]).toEndWith("\nstop\n</pi_subagents_notice>");
+      expect(texts[2]).toBe("untouched");
+    }
+  });
+
+  it("projects delivered steers and sticky headers for V2 without moving system updates on ordinary turns", async () => {
+    for (const delivered of [false, true]) {
+      const requests: any[] = [];
+      const h = buildHarness(OPENAI_MODEL, { thresholdTokens: 50_000, keepRecentTokens: 0 }, [], async (messages, opts) => {
+        requests.push({ messages, headers: opts.transformHeaders({ session_id: "override" }) });
+        opts.onProviderStreamEvent({ type: "response.output_item.done", item: { type: "compaction", encrypted_content: "V2" } });
+        return makeAssistantText(OPENAI_MODEL, "");
+      });
+      const hooks = new Map<string, Function>();
+      steerContinuity({
+        on: (name: string, fn: Function) => hooks.set(name, fn),
+        appendEntry: (type: string, data: unknown) => h.sm.appendCustomEntry(type, data),
+      } as any);
+      const user = { role: "user" as const, content: "keep the baseline", timestamp: 2 };
+      if (delivered) hooks.get("input")!({ source: "rpc", text: user.content, streamingBehavior: "steer" });
+      hooks.get("message_start")!({ message: user });
+      h.sm.appendMessage(user);
+      h.sm.appendMessage({ role: "system", content: "updated", timestamp: 3 });
+      const expected = hooks.get("context")!({ messages: [user] })?.messages[0] ?? user;
+      await h.runTurn("continue", null, 60_000);
+      expect(requests).toHaveLength(1);
+      const { messages, headers } = requests[0];
+      expect(headers).toEqual({ session_id: "override", conversation_id: h.sm.getSessionId() });
+      expect(messages[1]).toEqual(expected);
+      expect(messages[0].content).toBe(delivered ? "System prompt\n\nupdated" : "System prompt");
+      expect(messages[2].role).toBe(delivered ? "user" : "system");
+      expect(user.content).toBe("keep the baseline");
+    }
+  });
+
   it("uses the model reserve at turn_end, keeps prior drafts in order and skips an existing compaction", async () => {
     const model = { ...OPENAI_MODEL, contextWindow: 272_000 };
     const calls: any[] = [];
@@ -728,7 +780,7 @@ describe("createSelfCompactExtension (multi-cliff ON_DEMAND persistence, /reload
     expect(result).not.toHaveProperty("continue");
     expect(result.entries[2].type).toBe("compaction");
     expect(result.entries[2].details.metrics).toEqual({
-      hook: "turn_end", thresholdTokens: 272_000, effectiveThresholdTokens: 255_616,
+      projectionVersion: 2, hook: "turn_end", thresholdTokens: 272_000, effectiveThresholdTokens: 255_616,
       reserveTokens: 16_384, keepRecentTokens: 0, keptTokensEstimate: 0, elapsedMs: expect.any(Number),
     });
     expect(JSON.stringify(calls[0])).toContain("preview text");
