@@ -9,7 +9,7 @@ const dir = await mkdtemp(join(temp!, 'routed-'));
 const home = join(dir, '.pi/agent');
 await mkdir(home, { recursive: true });
 const root = resolve(import.meta.dir, '..');
-const model = 'antigravity/gemini-4-neon';
+const model = 'antigravity/gemini-helium:xhigh';
 const jobs: Record<string, string>[] = [];
 const calls: string[] = [];
 let parentTurns = 0, childTurns = 0;
@@ -77,7 +77,7 @@ try {
   assert.equal(jobs.length, 1);
   assert.equal(jobs[0].target, 'local');
   assert.equal(jobs[0].provider, 'antigravity');
-  assert.equal(jobs[0].model, 'gemini-4-neon');
+  assert.equal(jobs[0].model, 'gemini-helium:xhigh');
   assert(jobs[0].prompt.includes('REMOTE-TEST'));
   assert.equal(childTurns, single ? 0 : 1);
   assert(calls.includes('agent_result'));

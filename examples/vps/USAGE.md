@@ -35,6 +35,8 @@ return Promise.allSettled(['pi', 'antigravity'].map(provider =>
 
 **由 Pi 后台等待并唤醒**：选择 `general`，按任务的 `model` 选择路由。普通模型仍由 Pi 执行，`antigravity/<id>` 走 Hub 本机的 Antigravity，`vps/<target>/<provider>/<id>` 走指定节点。需要用 pnpm 安装仓库锁定的 pi-subagents 补丁，并连接受信任的 Hub。不必设置额外 Agent 目录。切勿把带有密钥的上下文发给外部服务。
 
+支持后台派工的新版 Fleet Hub 会在 Paseo 默认列表之外创建独立会话和工作区。Antigravity 可写 `antigravity/gemini-helium:xhigh` 或 `vps/<target>/antigravity/gemini-helium:xhigh`；直接调用 `agent_start` 时传 `model:'gemini-helium:xhigh'`。以目标模型的 `thinkingOptions` 为准，省略后缀使用提供方默认档。Hub 会校验实际生效档位，无法确认时不会标为成功。旧 Hub 不识别后缀，先升级 Hub。
+
 `parallel.js` 是 Pi 工作流宿主读取的 JS 函数体。在本仓库中可先调用 `subagent_workflow({file:'./examples/vps/parallel.js', validate:true})`，确认示例模型在当前 Hub 可用、获准后改为 `async:true` 运行两项任务。父会话在线时由原生 `subagent-notify` 唤醒。
 
 托管的 `pi` 启动器仅在已存在 `~/.config/vps-fleet/pi-local` 标记、未配置 URL 和令牌时默认连接本机 `127.0.0.1:8790`。仅在本机运行可信 Hub 时启用；显式设置 `PI_VPS_URL=''` 可禁用。开发启动器仍接受旧名 `vps-mcp-next` 的同级检出目录。
